@@ -12,8 +12,8 @@ static func disconnect_signal(signal_ref : Signal, callable : Callable) -> void:
 	if signal_ref.is_connected(callable):
 		signal_ref.disconnect(callable)
 	else:
-		push_warning("Signal %s tried to disconnect from %s but there was no connection" % [signal_ref, callable])
-		push_warning(Engine.capture_script_backtraces(true)) 
+		push_warning("Signal %s tried to disconnect from %s but there was no connection" % [signal_ref.get_name(), callable])
+		push_warning(Engine.capture_script_backtraces(true))
 
 
 static func trace_error(error : String) -> void:
