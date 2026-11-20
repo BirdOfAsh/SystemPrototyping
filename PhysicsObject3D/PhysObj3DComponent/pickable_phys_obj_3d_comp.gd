@@ -4,6 +4,11 @@ class_name PickablePhysObj3DComponent extends PhysObj3DComponent
 ## The pickable layer for all [PhysicsObject3D]
 const PHYS_PICKABLE_LAYER : int = 5
 
+## Overall speed (or stiffness) of the pull
+@export var stiffness : float = 30.0
+## Bounciness of the force, 1.0 is critically damped
+@export var damping : float = 1.0
+
 
 #region Listenable Properties
 signal _on_picked_value_changed(value : bool)
@@ -13,7 +18,6 @@ var picked : bool = false:
 	set(new_picked):
 		picked = new_picked
 		_on_picked_value_changed.emit(picked)
-		print('picked ' + str(picked))
 
 #endregion
 
@@ -50,30 +54,18 @@ func _physics_process(delta: float) -> void:
 
 
 func apply_force_towards_point(state : PhysicsDirectBodyState3D) -> void:
+	# Proportional gain is how hard to pull the object per meter of distance
+	# Futher away the harder it pulls, and pull is zero at the target
+	var proportional_gain : float = stiffness * stiffness
+	# Resistance to velocity, acts like a shock absorber
+	# The difference between the target's velocity and the body's velocity
+	# High amounts brakes slower and smoother, but low amounts will bounce
+	var derivative_gain : float = 2.0 * damping * stiffness
 	var position_error : Vector3 = target_point.global_position - state.transform.origin
-	var velocity_error : Vector3 = target_velocity - state.linear_velocity
+	# Make the acceleration the error minus the friction
+	var acceleration : Vector3 = proportional_gain * position_error + derivative_gain * (target_velocity - state.linear_velocity)
 	
-	# Spring dampener constants (mass independent)
-	
-	# Omega is the natural angular frequency, how fast the spring would oscillate
-	#(in radians per second) if there were no damping at all.
-	var omega : float = TAU * 3 # <- change this for how snappy it is
-	# How many newtons of pull you get per meter of error
-	var spring_stiffness : float = phys_obj.mass  * omega * omega
-	# How many newtons of braking you get per m/s of velocity error.
-	# Consider it to be like a sort of friction that helps to prevent osillating
-	var damping_coefficient : float = 2.0 * phys_obj.mass * 1.0 * omega
-	
-	# The proportional derivative (PD) feedback
-	# The force that reacts to position and velocity error
-	var pd_force : Vector3 = position_error * spring_stiffness + velocity_error * damping_coefficient 
-	
-	# Feed-forward
-	# Disregard gravity
-	pd_force -= state.total_gravity * phys_obj.mass
-	
-	# Apply the force and limit it by a maximum value
-	state.apply_central_force(pd_force.limit_length(50.0))
+	state.apply_central_force((acceleration * phys_obj.mass))
 
 
 func pick_up() -> void:

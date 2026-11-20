@@ -5,9 +5,8 @@ class_name PhysicsPickingSystem extends Node3D
 
 var last_collision : PhysicsObject3D = null:
 	set(new_last_collision):
+		if last_collision == new_last_collision: return
 		last_collision = new_last_collision
-		# If the collision is cleared, make sure to allow a new one to be picked
-		#if last_collision == null: can_update_collision = true
 
 var can_update_collision : bool = true
 
@@ -40,7 +39,7 @@ func phys_obj_update(collision : PhysicsObject3D) -> void:
 
 
 func connect_last_collision(collision : PhysicsObject3D) -> void:
-	if can_update_collision == false: return
+	if can_update_collision == false or collision == last_collision: return
 	var pick_comp : PickablePhysObj3DComponent = collision.get_component(PickablePhysObj3DComponent) as PickablePhysObj3DComponent
 	pick_comp.set_target_marker(pull_position)
 	pick_comp._on_picked_value_changed.connect(set_can_update_collision)

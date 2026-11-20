@@ -2,8 +2,8 @@ class_name RayPhysObj3D extends RayCast3D
 
 @onready var physics_picking_system: PhysicsPickingSystem = %PhysicsPickingSystem as PhysicsPickingSystem
 
-@export var max_ray_length : int = 2
-@export var min_ray_length : int = 1
+@export var max_ray_length : int = 3
+@export var min_ray_length : int = 2
 
 
 
