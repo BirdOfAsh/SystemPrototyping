@@ -1,7 +1,7 @@
 class_name FirstPersonEntityController extends CharacterBody3D
 
 @export_category("Tweakable values")
-@export var speed : float = 5.0
+@export var speed: float
 @export var mouse_sensitivity : float = 0.003
 ## Value used in delta-adjusted calculations
 @export var acceleration: float = 10.0
@@ -13,7 +13,6 @@ class_name FirstPersonEntityController extends CharacterBody3D
 ## Rotation helper to make head rotation not break :)
 @onready var head: Node3D = %Head
 var physics_enabled : bool = true
-
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

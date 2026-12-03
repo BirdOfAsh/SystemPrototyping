@@ -1,4 +1,4 @@
-@abstract class_name AbstractHoldInteractionHandler extends AbstractInteractionArea
+@abstract class_name AbstractHoldInteractionArea extends AbstractInteractionArea
 
 var hold_threshold_ms : float = 1500
 var is_holding : bool = false
@@ -22,4 +22,4 @@ func is_correct_input_given() -> bool:
 			hold_start_timestamp = INF
 			return true
 	
-	return false
+	return false	

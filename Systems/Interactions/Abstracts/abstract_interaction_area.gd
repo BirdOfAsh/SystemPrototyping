@@ -1,5 +1,7 @@
 @abstract class_name AbstractInteractionArea extends Area3D
 
+@export var input : CustomInputMap
+
 const HOVER_FADE_THESHOLD_MS : float = 200
 
 var _raycast_last_handled_timestamp : float
