@@ -106,9 +106,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3914839, 0)
 collision_layer = 1
 collision_mask = 1
 
-[node name="PropertyPickerComponent" type="Node" parent="Player" unique_id=1801497512]
+[node name="PropertyPickerComponent" type="Node" parent="Player" unique_id=1801497512 node_paths=PackedStringArray("target")]
 script = ExtResource("3_82ios")
-search_filter = 2
+target = NodePath("..")
+search_filter = 1
+selected_properties = Array[String](["scale", "rotation", "head", "look_enabled"])
 metadata/_custom_type_script = "uid://bi3lyvj54qe66"
 
 [node name="Camera3D" type="Camera3D" parent="Player/Head" parent_id_path=PackedInt32Array(1495724798, 37865752) index="0" unique_id=1345355930]
