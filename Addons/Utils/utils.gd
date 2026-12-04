@@ -8,11 +8,19 @@ static func nearly_equal(a: float, b: float, epsilon: float = 1e-9) -> bool:
 	return absf(a - b) < epsilon
 
 
-static func disconnect_signal(signal_ref : Signal, callable : Callable) -> void:
+static func disconnect_safely(signal_ref : Signal, callable : Callable) -> void:
 	if signal_ref.is_connected(callable):
 		signal_ref.disconnect(callable)
 	else:
 		push_warning("Signal %s tried to disconnect from %s but there was no connection" % [signal_ref.get_name(), callable])
+		push_warning(Engine.capture_script_backtraces(true))
+
+
+static func connect_safely(signal_ref : Signal, callable : Callable) -> void:
+	if !signal_ref.is_connected(callable):
+		signal_ref.connect(callable)
+	else:
+		push_warning("Signal %s tried to connect to %s but there was already a connection" % [signal_ref.get_name(), callable])
 		push_warning(Engine.capture_script_backtraces(true))
 
 
