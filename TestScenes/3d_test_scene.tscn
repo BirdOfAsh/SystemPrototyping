@@ -109,8 +109,8 @@ collision_mask = 1
 [node name="PropertyPickerComponent" type="Node" parent="Player" unique_id=1801497512 node_paths=PackedStringArray("target")]
 script = ExtResource("3_82ios")
 target = NodePath("..")
-search_filter = 1
-selected_properties = Array[String](["scale", "rotation", "head", "look_enabled"])
+search_filter = 20
+selected_properties = Array[String](["speed", "look_enabled", "scale", "position", "rotation", ""])
 metadata/_custom_type_script = "uid://bi3lyvj54qe66"
 
 [node name="Camera3D" type="Camera3D" parent="Player/Head" parent_id_path=PackedInt32Array(1495724798, 37865752) index="0" unique_id=1345355930]

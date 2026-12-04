@@ -11,6 +11,7 @@ enum SearchFilter {
 	VECTOR2 = TYPE_VECTOR2,
 	VECTOR3 = TYPE_VECTOR3,
 	VECTOR4 = TYPE_VECTOR4,
+	COLOR = TYPE_COLOR,
 	CUSTOM_CLASSES = TYPE_OBJECT,
 }
 
@@ -79,12 +80,12 @@ func _revalidate() -> void:
 	if !target:
 		notify_property_list_changed()
 		return
-
+	
 	var valid : PackedStringArray = _get_valid_properties()
 	for i in selected_properties.size():
 		if selected_properties[i] != "" and selected_properties[i] not in valid:
 			selected_properties[i] = ""
-
+	
 	notify_property_list_changed()
 
 
