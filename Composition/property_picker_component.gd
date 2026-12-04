@@ -44,36 +44,38 @@ func _ready() -> void:
 # apply_filter is for the dropdown display only. Validation calls this without
 # it so that changing the filter never clears existing selections.
 func _get_valid_properties(apply_filter: bool = false) -> PackedStringArray:
-	if not target:
-		return PackedStringArray()
+	var names := PackedStringArray()
+	if target == null:
+		return names
 	
-	# track script (custom made) and editor vars (default properties) separately
-	# so that we can sort custom defined editor vars to the top
-	var script_vars : PackedStringArray = PackedStringArray()
-	var editor_vars : PackedStringArray = PackedStringArray()
+	var props: Array[Property] = _collect_properties()
+	_sort_properties(props)
 	
-	var script: Script = target.get_script()
-	
-	if script:
-		for property in script.get_script_property_list():
-			# bitwise comparison for the usage flag against the PropertyUsageFlag
-			if not (property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE):
-				continue
-			if apply_filter and not _matches_filter(property.type):
-				continue
-			script_vars.append(property.name)
+	for p in props:
+		if apply_filter and not _filter_by_search_choice(p):
+			continue
+		names.append(p.name)
+	return names
 
-	for property in target.get_property_list():
-		# bitwise comparison for the usage flag against the PropertyUsageFlag
-		if not (property.usage & PROPERTY_USAGE_EDITOR) or script_vars.has(property.name):
-			continue
-		if apply_filter and not _matches_filter(property.type):
-			continue
-		editor_vars.append(property.name)
+
+# Script vars come from the Script resource, because the instance's property
+# list doesn't carry PROPERTY_USAGE_SCRIPT_VARIABLE in the editor.
+func _collect_properties() -> Array[Property]:
+	var result: Array[Property] = []
+	var seen := {}
+
+	var script: Script = target.get_script()
+	if script:
+		for p in pack_properties_as_typesafe(script.get_script_property_list()):
+			if p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+				result.append(p)
+				seen[p.name] = true
 	
-	script_vars.append_array(editor_vars)
+	for p in pack_properties_as_typesafe(target.get_property_list()):
+		if (p.usage & PROPERTY_USAGE_EDITOR) and not seen.has(p.name):
+			result.append(p)
 	
-	return script_vars
+	return result
 
 
 func _revalidate() -> void:
@@ -81,7 +83,7 @@ func _revalidate() -> void:
 		notify_property_list_changed()
 		return
 	
-	var valid : PackedStringArray = _get_valid_properties()
+	var valid: PackedStringArray = _get_valid_properties()
 	for i in selected_properties.size():
 		if selected_properties[i] != "" and selected_properties[i] not in valid:
 			selected_properties[i] = ""
@@ -95,5 +97,54 @@ func _validate_property(property: Dictionary) -> void:
 		property.hint_string = "%d/%d:%s" % [TYPE_STRING, PROPERTY_HINT_ENUM, ",".join(_get_valid_properties(true))]
 
 
+func pack_properties_as_typesafe(unsafe_props: Array) -> Array[Property]:
+	var safe_props: Array[Property] = []
+	for dict in unsafe_props:
+		var new_prop: Property = Property.from_dict(dict)
+		if new_prop == null:
+			continue
+		safe_props.append(new_prop)
+	return safe_props
+
+
 func _matches_filter(type: int) -> bool:
 	return search_filter == SearchFilter.NONE or type == search_filter
+
+
+func _filter_by_search_choice(prop: Property) -> bool:
+	return _matches_filter(prop.type)
+
+
+#region sort helpers
+# Declared in the script, hidden from the inspector.
+func _is_script_var(p: Property) -> bool:
+	return (p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE) != 0 and (p.usage & PROPERTY_USAGE_EDITOR) == 0
+
+
+# Declared in the script, shown in the inspector.
+func _is_exported_var(p: Property) -> bool:
+	return (p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE) != 0 and (p.usage & PROPERTY_USAGE_EDITOR) != 0
+
+
+func _sort_script_vars_first(a: Property, b: Property) -> bool:
+	return _is_script_var(a) and not _is_script_var(b)
+
+
+func _sort_exported_vars_first(a: Property, b: Property) -> bool:
+	return _is_exported_var(a) and not _is_exported_var(b)
+
+
+func _sort_properties(props: Array[Property]) -> void:
+	# sort_custom isn't stable, so ties are broken by the original index.
+	var original_index := {}
+	for i in props.size():
+		original_index[props[i]] = i
+	
+	props.sort_custom(func(a: Property, b: Property) -> bool:
+		if _sort_script_vars_first(a, b): return true
+		if _sort_script_vars_first(b, a): return false
+		if _sort_exported_vars_first(a, b): return true
+		if _sort_exported_vars_first(b, a): return false
+		return original_index[a] < original_index[b]
+	)
+#endregion

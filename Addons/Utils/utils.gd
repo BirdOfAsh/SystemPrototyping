@@ -27,3 +27,8 @@ static func connect_safely(signal_ref : Signal, callable : Callable) -> void:
 static func trace_error(error : String) -> void:
 	printerr(error)
 	printerr(Engine.capture_script_backtraces(true))
+
+
+static func trace_warning(error : String) -> void:
+	push_warning(error)
+	push_warning(Engine.capture_script_backtraces(true))
