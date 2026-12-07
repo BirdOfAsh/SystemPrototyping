@@ -39,23 +39,30 @@ enum SearchFilter {
 
 func _ready() -> void:
 	_revalidate()
+	
+	## editor-only stuff
+	if !Engine.is_editor_hint():
+		if get_parent() != null:
+			target = get_parent()
 
 
 # apply_filter is for the dropdown display only. Validation calls this without
 # it so that changing the filter never clears existing selections.
 func _get_valid_properties(apply_filter: bool = false) -> PackedStringArray:
-	var names := PackedStringArray()
 	if target == null:
-		return names
+		return PackedStringArray()
 	
-	var props: Array[Property] = _collect_properties()
+	var property_names := PackedStringArray()
+	var props : Array[Property] = _collect_properties()
+	
 	_sort_properties(props)
+	if apply_filter: 
+		props = props.filter(_filter_by_search_choice)
 	
-	for p in props:
-		if apply_filter and not _filter_by_search_choice(p):
-			continue
-		names.append(p.name)
-	return names
+	for prop in props:
+		property_names.append(prop.name)
+	
+	return property_names
 
 
 # Script vars come from the Script resource, because the instance's property
@@ -63,17 +70,17 @@ func _get_valid_properties(apply_filter: bool = false) -> PackedStringArray:
 func _collect_properties() -> Array[Property]:
 	var result: Array[Property] = []
 	var seen := {}
-
+	
 	var script: Script = target.get_script()
 	if script:
-		for p in pack_properties_as_typesafe(script.get_script_property_list()):
-			if p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
-				result.append(p)
-				seen[p.name] = true
+		for property in pack_properties_as_typesafe(script.get_script_property_list()):
+			if property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+				result.append(property)
+				seen[property.name] = true
 	
-	for p in pack_properties_as_typesafe(target.get_property_list()):
-		if (p.usage & PROPERTY_USAGE_EDITOR) and not seen.has(p.name):
-			result.append(p)
+	for property in pack_properties_as_typesafe(target.get_property_list()):
+		if (property.usage & PROPERTY_USAGE_EDITOR) and not seen.has(property.name):
+			result.append(property)
 	
 	return result
 
@@ -100,7 +107,7 @@ func _validate_property(property: Dictionary) -> void:
 func pack_properties_as_typesafe(unsafe_props: Array) -> Array[Property]:
 	var safe_props: Array[Property] = []
 	for dict in unsafe_props:
-		var new_prop: Property = Property.from_dict(dict)
+		var new_prop : Property = Property.from_dict(dict)
 		if new_prop == null:
 			continue
 		safe_props.append(new_prop)

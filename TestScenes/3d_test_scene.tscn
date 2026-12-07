@@ -116,7 +116,7 @@ min_ray_length = null
 script = ExtResource("3_82ios")
 target = NodePath("..")
 search_filter = 1
-selected_properties = Array[String](["acceleration", ""])
+selected_properties = Array[String](["top_level", ""])
 metadata/_custom_type_script = "uid://bi3lyvj54qe66"
 
 [node name="TestPhysObj" parent="." unique_id=1408231793 instance=ExtResource("4_gavsq")]

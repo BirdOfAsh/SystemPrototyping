@@ -53,7 +53,7 @@ func clear_last_collision() -> void:
 	# Clear the collisions target position
 	last_collision_comp.set_target_marker(null)
 	
-	Utils.disconnect_signal(last_collision_comp._on_picked_value_changed, set_can_update_collision)
+	Utils.disconnect_safely(last_collision_comp._on_picked_value_changed, set_can_update_collision)
 	
 	last_collision.can_sleep = true
 	last_collision = null
