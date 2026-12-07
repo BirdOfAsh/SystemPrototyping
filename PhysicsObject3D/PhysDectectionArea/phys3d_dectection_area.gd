@@ -33,7 +33,7 @@ func set_collision_info() -> void:
 func _phys_obj_entered(body : Node3D) -> void:
 	var phys_obj : PhysicsObject3D = body as PhysicsObject3D
 	# Only continue if there is a PhysicsObject3D and it has a PickablePhysObj3DComponent
-	if phys_obj == null or phys_obj.has_component(PickablePhysObj3DComponent) == false: return
+	if phys_obj == null or phys_obj.component_manager.has_component(PickablePhysObj3DComponent) == false: return
 	# Only update colliding_phys_obj if the value differs, so it won't run the signal unnesesarily
 	var closest_phys_body : PhysicsObject3D = get_closest_phys_obj()
 	if colliding_phys_obj != get_closest_phys_obj():
