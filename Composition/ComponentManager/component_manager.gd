@@ -61,13 +61,22 @@ func call_component_setup() -> void:
 
 
 ## Add all of the children under this node who are [BaseComponent] into the
-## [member component_dict].
+## [member component_dict], and check [member additional_node_referencess] as well.
 func add_components_to_dict() -> void:
 	for child in get_children():
 		if child is not BaseComponent: continue
 		
 		child = child as BaseComponent
 		component_dict.set(child.get_script(), child)
+	
+	# Check for additional refs
+	if !use_additional_references: return
+	for ref in additional_node_references:
+		for ref_child in ref.get_children():
+			if ref_child is not BaseComponent: continue
+		
+			ref_child = ref_child as BaseComponent
+			component_dict.set(ref_child.get_script(), ref_child)
 
 
 ## Returns if this object has a certain component on it by passing in the 
