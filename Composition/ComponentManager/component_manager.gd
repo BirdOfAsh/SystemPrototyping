@@ -1,10 +1,26 @@
 @tool
 class_name ComponentManager extends Node
+## The [ComponentManager] class holds and delegates all child [BaseComponent]s. [br]
+## All [BaseComponent] nodes should be made a child of this in the scene hierarchy. [br]
+## If any components cannot be made a child of this scene, enable [member use_additional_references]
+##then add thier parent to the [member additional_node_references] export.
+
 
 ## The node having components applied to it
 @export var node_reference : Node
 
-## Dictionary where all components are stored, accessable by thier global class
+## If there are additional components not under the [ComponentManager].
+@export var use_additional_references : bool = false:
+	set(value):
+		use_additional_references = value
+		notify_property_list_changed()
+
+## Optional secondary nodes which have components not under the manager. [br]
+## Use this for any components that cannot be under the [ComponentManager] in the
+## scene tree.
+@export var additional_node_references : Array[Node]
+
+## Dictionary where all components are stored, accessable by thier global class.
 var component_dict : Dictionary[Script, BaseComponent]
 
 
@@ -12,10 +28,29 @@ func _ready() -> void:
 	# Autofill node_reference when initally making the node in editor
 	if Engine.is_editor_hint():
 		editor_autofill()
+		update_configuration_warnings()
+		self.child_entered_tree.connect(_connect_warning_signals)
+		self.child_exiting_tree.connect(_connect_warning_signals)
 		return
 	
 	add_components_to_dict()
 	call_component_setup()
+
+
+func _get_configuration_warnings() -> PackedStringArray:
+	var warnings : PackedStringArray = []
+	
+	if !_has_component_is_scene_tree():
+		warnings.append("Configuration Warning: Add a component as a child")
+
+	return warnings
+
+
+func _validate_property(property: Dictionary) -> void:
+	if not use_additional_references:
+		match property.name:
+			"additional_node_references":
+				property.usage &= ~PROPERTY_USAGE_EDITOR
 
 
 ## Gives the [member node_reference] to all components so they have a reference to
@@ -68,3 +103,16 @@ func editor_autofill() -> void:
 	var parent_node : Node = get_parent()
 	if parent_node != null:
 		node_reference = parent_node
+
+
+## Helps connect the warnings in the editor
+func _connect_warning_signals(_node : Node) -> void:
+	update_configuration_warnings()
+
+
+## Editor helper to see if there are [BaseComponent] in the children
+func _has_component_is_scene_tree() -> bool:
+	for child in get_children():
+		if child is BaseComponent: return true
+	
+	return false
