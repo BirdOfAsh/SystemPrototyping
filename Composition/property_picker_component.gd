@@ -18,27 +18,47 @@ enum SearchFilter {
 @export var target: Node:
 	set(value):
 		if target:
-			Utils.disconnect_safely(target.script_changed, _revalidate)
-			Utils.disconnect_safely(target.property_list_changed, _revalidate)
-		target = value
+			Utils.disconnect_safely(target.script_changed, _refresh_selected_properties)
+			Utils.disconnect_safely(target.property_list_changed, _refresh_selected_properties)
+		if target != value:
+			target = value
+			target_changed.emit(value)
 		if target:
-			Utils.connect_safely(target.script_changed, _revalidate)
-			Utils.connect_safely(target.property_list_changed, _revalidate)
+			Utils.connect_safely(target.script_changed, _refresh_selected_properties)
+			Utils.connect_safely(target.property_list_changed, _refresh_selected_properties)
 		else:
 			selected_properties.clear()
-		_revalidate()
+		
+		_refresh_selected_properties()
 
 
 @export var search_filter: SearchFilter = SearchFilter.NONE:
 	set(value):
 		search_filter = value
-		_revalidate()
+		search_filter_changed.emit(search_filter)
+		_refresh_selected_properties()
 
-@export var selected_properties: Array[String] = []
+@export var selected_properties: Array[String] = []:
+	set(value):
+		if !Utils.string_array_content_is_equivalent(selected_properties, value):
+			selected_properties_changed.emit(value)
+		selected_properties = value
+
+
+signal selected_properties_changed(value : Array[String])
+signal search_filter_changed(value : SearchFilter)
+signal target_changed(value : Node)
+
+
+func _process(delta: float) -> void:
+	var dict : Dictionary = {}
+	for property in selected_properties:
+		dict.set(property, target.get(property))
+
 
 
 func _ready() -> void:
-	_revalidate()
+	_refresh_selected_properties()
 	
 	## editor-only stuff
 	if !Engine.is_editor_hint():
@@ -46,18 +66,17 @@ func _ready() -> void:
 			target = get_parent()
 
 
-# apply_filter is for the dropdown display only. Validation calls this without
-# it so that changing the filter never clears existing selections.
-func _get_valid_properties(apply_filter: bool = false) -> PackedStringArray:
+func _get_sorted_property_names(apply_filter: bool = false) -> PackedStringArray:
 	if target == null:
 		return PackedStringArray()
 	
 	var property_names := PackedStringArray()
-	var props : Array[Property] = _collect_properties()
+	var props : Array[Property] = _get_properties()
 	
-	_sort_properties(props)
+	Property.sort_properties_custom_first(props)
+	
 	if apply_filter: 
-		props = props.filter(_filter_by_search_choice)
+		props = props.filter(_filter_by_search_choice) as Array[Property]
 	
 	for prop in props:
 		property_names.append(prop.name)
@@ -65,34 +84,40 @@ func _get_valid_properties(apply_filter: bool = false) -> PackedStringArray:
 	return property_names
 
 
-# Script vars come from the Script resource, because the instance's property
-# list doesn't carry PROPERTY_USAGE_SCRIPT_VARIABLE in the editor.
-func _collect_properties() -> Array[Property]:
-	var result: Array[Property] = []
-	var seen := {}
+func _get_properties() -> Array[Property]:
+	var properties : Array[Property] = []
+	var seen : Dictionary[String, bool] = {}
 	
-	var script: Script = target.get_script()
-	if script:
-		for property in pack_properties_as_typesafe(script.get_script_property_list()):
-			if property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
-				result.append(property)
-				seen[property.name] = true
+	var script_properties = Property.get_script_properties(target.get_script())
+	var builtin_properties = Property.get_builtin_properties(target)
 	
-	for property in pack_properties_as_typesafe(target.get_property_list()):
-		if (property.usage & PROPERTY_USAGE_EDITOR) and not seen.has(property.name):
-			result.append(property)
+	# noting which script properties we know about
+	for script_prop in script_properties:
+		seen.set(script_prop.name, true)
 	
-	return result
+	# eliminating duplicates from builtin properties
+	for builtin_prop in builtin_properties:
+		if !seen.has(builtin_prop.name):
+			continue
+		builtin_properties.erase(builtin_prop)
+	
+	# combine arrays, putting script props over builtin props
+	properties.append_array(script_properties)
+	properties.append_array(builtin_properties)
+	
+	return properties
 
 
-func _revalidate() -> void:
+## Revalidates and refreshes the 
+func _refresh_selected_properties() -> void:
 	if !target:
 		notify_property_list_changed()
 		return
 	
-	var valid: PackedStringArray = _get_valid_properties()
+	var property_names : PackedStringArray = _get_sorted_property_names()
+	
 	for i in selected_properties.size():
-		if selected_properties[i] != "" and selected_properties[i] not in valid:
+		if selected_properties[i] != "" and selected_properties[i] not in property_names:
 			selected_properties[i] = ""
 	
 	notify_property_list_changed()
@@ -101,57 +126,8 @@ func _revalidate() -> void:
 func _validate_property(property: Dictionary) -> void:
 	if property.name == "selected_properties":
 		property.hint = PROPERTY_HINT_TYPE_STRING
-		property.hint_string = "%d/%d:%s" % [TYPE_STRING, PROPERTY_HINT_ENUM, ",".join(_get_valid_properties(true))]
-
-
-func pack_properties_as_typesafe(unsafe_props: Array) -> Array[Property]:
-	var safe_props: Array[Property] = []
-	for dict in unsafe_props:
-		var new_prop : Property = Property.from_dict(dict)
-		if new_prop == null:
-			continue
-		safe_props.append(new_prop)
-	return safe_props
-
-
-func _matches_filter(type: int) -> bool:
-	return search_filter == SearchFilter.NONE or type == search_filter
+		property.hint_string = "%d/%d:%s" % [TYPE_STRING, PROPERTY_HINT_ENUM, ",".join(_get_sorted_property_names(true))]
 
 
 func _filter_by_search_choice(prop: Property) -> bool:
-	return _matches_filter(prop.type)
-
-
-#region sort helpers
-# Declared in the script, hidden from the inspector.
-func _is_script_var(p: Property) -> bool:
-	return (p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE) != 0 and (p.usage & PROPERTY_USAGE_EDITOR) == 0
-
-
-# Declared in the script, shown in the inspector.
-func _is_exported_var(p: Property) -> bool:
-	return (p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE) != 0 and (p.usage & PROPERTY_USAGE_EDITOR) != 0
-
-
-func _sort_script_vars_first(a: Property, b: Property) -> bool:
-	return _is_script_var(a) and not _is_script_var(b)
-
-
-func _sort_exported_vars_first(a: Property, b: Property) -> bool:
-	return _is_exported_var(a) and not _is_exported_var(b)
-
-
-func _sort_properties(props: Array[Property]) -> void:
-	# sort_custom isn't stable, so ties are broken by the original index.
-	var original_index := {}
-	for i in props.size():
-		original_index[props[i]] = i
-	
-	props.sort_custom(func(a: Property, b: Property) -> bool:
-		if _sort_script_vars_first(a, b): return true
-		if _sort_script_vars_first(b, a): return false
-		if _sort_exported_vars_first(a, b): return true
-		if _sort_exported_vars_first(b, a): return false
-		return original_index[a] < original_index[b]
-	)
-#endregion
+	return search_filter == SearchFilter.NONE or prop.type == search_filter
