@@ -16,8 +16,8 @@ class_name ComponentManager extends Node
 		notify_property_list_changed()
 
 ## Optional secondary nodes which have components not under the manager. [br]
-## Use this for any components that cannot be under the [ComponentManager] in the
-## scene tree.
+## Add any nodes to this list that have components as their children excluding the
+## [ComponentManager].
 @export var additional_node_references : Array[Node]
 
 ## Dictionary where all components are stored, accessable by thier global class.
@@ -27,14 +27,14 @@ var component_dict : Dictionary[Script, BaseComponent]
 func _ready() -> void:
 	# Autofill node_reference when initally making the node in editor
 	if Engine.is_editor_hint():
-		editor_autofill()
+		_editor_autofill()
 		update_configuration_warnings()
 		self.child_entered_tree.connect(_connect_warning_signals)
 		self.child_exiting_tree.connect(_connect_warning_signals)
 		return
 	
-	add_components_to_dict()
-	call_component_setup()
+	_add_components_to_dict()
+	_call_component_setup()
 
 
 func _get_configuration_warnings() -> PackedStringArray:
@@ -55,14 +55,14 @@ func _validate_property(property: Dictionary) -> void:
 
 ## Gives the [member node_reference] to all components so they have a reference to
 ## the object.
-func call_component_setup() -> void:
+func _call_component_setup() -> void:
 	for comp : BaseComponent in component_dict.values() as Array[BaseComponent]:
 		comp.component_setup(node_reference)
 
 
 ## Add all of the children under this node who are [BaseComponent] into the
 ## [member component_dict], and check [member additional_node_referencess] as well.
-func add_components_to_dict() -> void:
+func _add_components_to_dict() -> void:
 	for child in get_children():
 		if child is not BaseComponent: continue
 		
@@ -104,7 +104,7 @@ func get_components_of_type(script : Script) -> Array[BaseComponent]:
 
 
 ## Automatically fill [member reference_node] when creating this node in the editor.
-func editor_autofill() -> void:
+func _editor_autofill() -> void:
 	# Return if no autofill is needed
 	if node_reference != null: return
 	
