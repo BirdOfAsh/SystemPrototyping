@@ -44,15 +44,15 @@ var last_target_position : Vector3 = Vector3.INF
 var target_velocity : Vector3 = Vector3.ZERO
 
 
-func integrate_forces(_state: PhysicsDirectBodyState3D) -> void:
-	if picked and target_point != null:
-		apply_force_towards_point(_state)
-
-
-func _physics_process(delta: float) -> void:
-	if target_point == null: return
-	
-	calc_target_velocity(target_point.global_position, last_target_position, delta)
+#func integrate_forces(_state: PhysicsDirectBodyState3D) -> void:
+	#if picked and target_point != null:
+		#apply_force_towards_point(_state)
+#
+#
+#func _physics_process(delta: float) -> void:
+	#if target_point == null: return
+	#
+	#calc_target_velocity(target_point.global_position, last_target_position, delta)
 
 
 #func apply_force_towards_point(state : PhysicsDirectBodyState3D) -> void:
@@ -70,14 +70,14 @@ func _physics_process(delta: float) -> void:
 	#state.apply_central_force((acceleration * phys_obj.mass))
 
 
-func pick_up() -> void:
-	if picked == false:
-		picked = true
-
-
-func put_down() -> void:
-	if picked == true:
-		picked = false
+#func pick_up() -> void:
+	#if picked == false:
+		#picked = true
+#
+#
+#func put_down() -> void:
+	#if picked == true:
+		#picked = false
 
 
 func set_target_marker(new_target_marker : Marker3D) -> void:
@@ -120,3 +120,65 @@ func calc_target_velocity(new_target_position : Vector3, old_target_position : V
 
 func _max_object_speed() -> float:
 	return sqrt(2.0 * BRAKE_FRACTION * (max_force / phys_obj.mass) * overshoot_budget)
+
+
+## The body the hand belongs to (player body now, XROrigin3D in VR). Held objects ride along with it.
+var reference_frame : Node3D:
+	set(new_frame):
+		reference_frame = new_frame
+		_reset_frame_tracking()
+
+var _last_frame_transform : Transform3D = Transform3D.IDENTITY
+var _frame_delta : Transform3D = Transform3D.IDENTITY
+
+
+func _reset_frame_tracking() -> void:
+	_frame_delta = Transform3D.IDENTITY
+	if reference_frame != null:
+		_last_frame_transform = reference_frame.global_transform
+
+
+func _physics_process(delta: float) -> void:
+	if target_point == null: return
+	_update_frame_delta()
+	# Carry last tick's target through the body's motion so only hand motion counts as velocity
+	last_target_position = _frame_delta * last_target_position
+	calc_target_velocity(target_point.global_position, last_target_position, delta)
+
+
+func _update_frame_delta() -> void:
+	if reference_frame == null:
+		_frame_delta = Transform3D.IDENTITY
+		return
+	var now : Transform3D = reference_frame.global_transform
+	_frame_delta = now * _last_frame_transform.affine_inverse()
+	_last_frame_transform = now
+
+
+func integrate_forces(_state: PhysicsDirectBodyState3D) -> void:
+	if picked and target_point != null:
+		_carry_with_frame(_state)
+		apply_force_towards_point(_state)
+
+
+func _carry_with_frame(state : PhysicsDirectBodyState3D) -> void:
+	state.transform = _frame_delta * state.transform
+	state.linear_velocity = _frame_delta.basis * state.linear_velocity
+	state.angular_velocity = _frame_delta.basis * state.angular_velocity
+	_frame_delta = Transform3D.IDENTITY
+
+
+func pick_up(new_target : Marker3D, new_frame : Node3D) -> void:
+	if picked:
+		return
+	reference_frame = new_frame   # the setter resets frame tracking to the frame's current transform
+	target_point = new_target     # the setter records the starting target position
+	picked = true
+
+
+func put_down() -> void:
+	if not picked:
+		return
+	picked = false
+	target_point = null
+	reference_frame = null

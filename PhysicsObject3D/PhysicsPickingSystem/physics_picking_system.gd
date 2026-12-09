@@ -1,5 +1,7 @@
 class_name PhysicsPickingSystem extends Node3D
 
+@export var reference_frame : Node3D
+
 @onready var phys_detection_area_3d: PhysDetectionArea3D = %PhysDetectionArea3D as PhysDetectionArea3D
 @onready var pull_position: Marker3D = %PullPosition as Marker3D
 
@@ -23,7 +25,7 @@ func _ready() -> void:
 
 func _physics_process(_delta: float) -> void:
 	if Input.is_action_just_pressed("click") and last_collision != null:
-		(last_collision.component_manager.get_component(PickablePhysObj3DComponent) as PickablePhysObj3DComponent).pick_up()
+		(last_collision.component_manager.get_component(PickablePhysObj3DComponent) as PickablePhysObj3DComponent).pick_up(pull_position, reference_frame)
 	if Input.is_action_just_released("click") and last_collision != null:
 		(last_collision.component_manager.get_component(PickablePhysObj3DComponent) as PickablePhysObj3DComponent).put_down()
 
@@ -41,7 +43,7 @@ func phys_obj_update(collision : PhysicsObject3D) -> void:
 func connect_last_collision(collision : PhysicsObject3D) -> void:
 	if can_update_collision == false or collision == last_collision: return
 	var pick_comp : PickablePhysObj3DComponent = collision.component_manager.get_component(PickablePhysObj3DComponent) as PickablePhysObj3DComponent
-	pick_comp.set_target_marker(pull_position)
+	#pick_comp.set_target_marker(pull_position)
 	pick_comp._on_picked_value_changed.connect(set_can_update_collision)
 	# Store the last know collision so we can disconnect it if needed
 	last_collision = collision

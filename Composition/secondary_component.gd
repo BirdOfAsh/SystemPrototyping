@@ -1,4 +1,4 @@
-class_name SecondaryComponent extends BaseComponent
+class_name ExampleBlankComponent extends BaseComponent
 
 var object_reference: Node3D
 

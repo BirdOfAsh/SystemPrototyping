@@ -5,7 +5,7 @@
 ## An example of how to set up a subclass is shown below:
 ##
 ## [codeblock]
-## class_name SecondaryComponent extends BaseComponent
+## class_name ExampleBlankComponent extends BaseComponent
 ##
 ## var object_reference: Node3D
 ##
