@@ -35,7 +35,7 @@ static func trace_warning(error : String) -> void:
 	push_warning(Engine.capture_script_backtraces(true))
 
 
-static func filter_empty_string_values(value : Variant) -> bool:
+static func filter_empty_string_values(value : String) -> bool:
 	if value == null:
 		return false
 	if value == "":

@@ -1,20 +1,32 @@
 @tool
 class_name PropertyPickerComponent extends BaseComponent
+## This is an extension of the [BaseComponent] class that allows for a component to be able to
+## pick builtin, exported, and custom-defined properties off of a [Node] object. [br][br]
+## To use the properties picked from a target, access [member selected_properties]
 
+
+## This is an enum mapping to common [enum Variant.Type] values that we may want to save [br][br]
+## If a value is not technically a type under [enum SearchFilter], it can still be saved!
 enum SearchFilter {
 	NONE = 0,
 	BOOLS = TYPE_BOOL,
 	INTS = TYPE_INT,
 	FLOATS = TYPE_FLOAT,
-	STRINGS = TYPE_STRING,
+	STRING = TYPE_STRING,
+	STRING_NAME = TYPE_STRING_NAME,
+	DICT = TYPE_DICTIONARY,
+	COLOR = TYPE_COLOR,
 	ARRAYS = TYPE_ARRAY,
 	VECTOR2 = TYPE_VECTOR2,
 	VECTOR3 = TYPE_VECTOR3,
 	VECTOR4 = TYPE_VECTOR4,
-	COLOR = TYPE_COLOR,
 	CUSTOM_CLASSES = TYPE_OBJECT,
 }
 
+
+## This is the target to pick properties from. When you set [member target] to a node, you will
+## be able to populate the values under [member selected_properties] with valid strings
+## representing the properties built in to and defined in the object stored under [member target]
 @export var target: Node:
 	set(value):
 		if target:
@@ -32,12 +44,23 @@ enum SearchFilter {
 		_refresh_selected_properties()
 
 
+## [member search_filter] filters down the selectable options when populating 
+## [member selected_properties] to create a more readable and easily selectable format [br][br]
+## NOTE: Setting [member search_filter] does NOT clear the other properties already set in the arr
 @export var search_filter: SearchFilter = SearchFilter.NONE:
 	set(value):
 		search_filter = value
 		search_filter_changed.emit(search_filter)
 		_refresh_selected_properties()
 
+
+## This is the array of properties names as strings selected from the [member target] [br][br]
+## NOTE: This arr may contain empty or null values! 
+## Try cleaning the array with [method Utils.filter_empty_string_values]:
+## 
+## [codeblock]
+## var cleaned_arr : Array[String] = property_picker.selected_properties.filter(Utils.filter_empty_string_values)
+## [/codeblock]
 @export var selected_properties: Array[String] = []:
 	set(value):
 		if !Utils.string_array_content_is_equivalent(selected_properties, value):
@@ -45,32 +68,30 @@ enum SearchFilter {
 		selected_properties = value
 
 
+## Emits upon a TRUE change to [member selected_properties]. [br][br]
+## NOTE: Adding or removing empty elements to the arr does not trigger this signal
 signal selected_properties_changed(value : Array[String])
-signal search_filter_changed(value : SearchFilter)
-signal target_changed(value : Node)
-
-
-func _process(delta: float) -> void:
-	var dict : Dictionary = {}
-	for property in selected_properties:
-		dict.set(property, target.get(property))
-
+signal search_filter_changed(value : SearchFilter) ## Emits upon [member search_filter] changing in value
+signal target_changed(value : Node) ## Emits upon [member target] pointing to a different target
 
 
 func _ready() -> void:
 	_refresh_selected_properties()
 	
-	## editor-only stuff
+	# editor-only stuff
 	if !Engine.is_editor_hint():
+		# sets the target to the parent as default, if no other val already exists
 		if get_parent() != null:
 			target = get_parent()
 
 
+## Returns a list of property names collected from [member target] [br][br]
+## [param apply_filter] defines whether the list of properties is filtered down by [member search_filter]
 func _get_sorted_property_names(apply_filter: bool = false) -> PackedStringArray:
 	if target == null:
 		return PackedStringArray()
 	
-	var property_names := PackedStringArray()
+	var property_names : PackedStringArray = PackedStringArray()
 	var props : Array[Property] = _get_properties()
 	
 	Property.sort_properties_custom_first(props)
@@ -84,12 +105,13 @@ func _get_sorted_property_names(apply_filter: bool = false) -> PackedStringArray
 	return property_names
 
 
+## Returns a list of typesafe [Property] objects populated from the properties from [member target]
 func _get_properties() -> Array[Property]:
 	var properties : Array[Property] = []
 	var seen : Dictionary[String, bool] = {}
 	
-	var script_properties = Property.get_script_properties(target.get_script())
-	var builtin_properties = Property.get_builtin_properties(target)
+	var script_properties : Array[Property] = Property.get_script_properties(target.get_script() as Script)
+	var builtin_properties : Array[Property] = Property.get_builtin_properties(target)
 	
 	# noting which script properties we know about
 	for script_prop in script_properties:
@@ -108,7 +130,10 @@ func _get_properties() -> Array[Property]:
 	return properties
 
 
-## Revalidates and refreshes the 
+## Revalidates and refreshes the values held under [member selected_properties] [br][br]
+## NOTE: Selecting a property named [code]custom_var[/code] and then later changing
+## the name to [code]different_var[/code] will [u]UNSET[/u] the [code]custom_var[/code] element
+## under [member selected_properties]
 func _refresh_selected_properties() -> void:
 	if !target:
 		notify_property_list_changed()
@@ -123,11 +148,14 @@ func _refresh_selected_properties() -> void:
 	notify_property_list_changed()
 
 
+## Overridden builtin function that sets [member selected_properties] and validates that properties
+## under the arr still exist
 func _validate_property(property: Dictionary) -> void:
 	if property.name == "selected_properties":
 		property.hint = PROPERTY_HINT_TYPE_STRING
 		property.hint_string = "%d/%d:%s" % [TYPE_STRING, PROPERTY_HINT_ENUM, ",".join(_get_sorted_property_names(true))]
 
 
+## Filter helper for filtering out [Property] objects by [member search_filter] options
 func _filter_by_search_choice(prop: Property) -> bool:
 	return search_filter == SearchFilter.NONE or prop.type == search_filter

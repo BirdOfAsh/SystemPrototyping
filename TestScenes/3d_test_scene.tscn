@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://do0myq6fv7yt8" path="res://Content/Player/player.tscn" id="1_0nwbt"]
 [ext_resource type="Script" uid="uid://bs7obevv0opd3" path="res://TestScenes/3d_test_scene.gd" id="1_s4kwc"]
-[ext_resource type="Script" uid="uid://bi3lyvj54qe66" path="res://Composition/property_picker_component.gd" id="3_82ios"]
+[ext_resource type="Script" uid="uid://bi3lyvj54qe66" path="res://Composition/PropertyPicker/property_picker_component.gd" id="3_82ios"]
 [ext_resource type="PackedScene" uid="uid://y0rr75najo88" path="res://PhysicsObject3D/RayPhysObj3D/ray_phys_obj_3d.tscn" id="3_gavsq"]
 [ext_resource type="PackedScene" uid="uid://ds87hfmmk2l14" path="res://TestScenes/TestObject/test_phys_obj.tscn" id="4_gavsq"]
 
@@ -106,15 +106,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3914839, 0)
 collision_layer = 1
 collision_mask = 1
 
-[node name="PropertyPickerComponent" type="Node" parent="Player" unique_id=1801497512]
-script = ExtResource("3_82ios")
-metadata/_custom_type_script = "uid://bi3lyvj54qe66"
-
 [node name="Camera3D" type="Camera3D" parent="Player/Head" parent_id_path=PackedInt32Array(1495724798, 37865752) index="0" unique_id=1345355930]
 
 [node name="RayPhysObj3D" parent="Player/Head" parent_id_path=PackedInt32Array(1495724798, 37865752) index="1" unique_id=560712455 instance=ExtResource("3_gavsq")]
-max_ray_length = null
-min_ray_length = null
+
+[node name="PropertyPickerComponent" type="Node" parent="Player" unique_id=1801497512 node_paths=PackedStringArray("target")]
+script = ExtResource("3_82ios")
+target = NodePath("..")
+search_filter = 2
+selected_properties = Array[String](["speed", "axis_lock_angular_z", "collision_layer"])
+metadata/_custom_type_script = "uid://bi3lyvj54qe66"
 
 [node name="TestPhysObj" parent="." unique_id=1408231793 instance=ExtResource("4_gavsq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1237597, 1.2048957, 0)
