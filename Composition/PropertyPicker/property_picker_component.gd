@@ -136,6 +136,8 @@ func _get_sorted_properties() -> Array[Property]:
 ## under [member selected_properties]
 func _refresh_selected_properties() -> void:
 	if !target:
+		selected_properties.clear()
+		selected_property_objs.clear()
 		notify_property_list_changed()
 		return
 	
