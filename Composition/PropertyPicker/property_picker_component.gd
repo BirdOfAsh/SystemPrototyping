@@ -1,6 +1,5 @@
 @tool
-@abstract
-class_name PropertyPickerComponent extends BaseComponent
+class_name PropertyPickerComponent extends Node
 ## This is an extension of the [BaseComponent] class that allows for a component to be able to
 ## pick builtin, exported, and custom-defined properties off of a [Node] object. [br][br]
 ## To use the properties picked from a target, access [member selected_properties]
@@ -67,7 +66,7 @@ enum SearchFilter {
 		if !Utils.string_array_content_is_equivalent(selected_properties, value):
 			selected_properties_changed.emit(value)
 		selected_properties = value
-
+var selected_property_objs : Array[Property] = []
 
 ## Emits upon a TRUE change to [member selected_properties]. [br][br]
 ## NOTE: Adding or removing empty elements to the arr does not trigger this signal
@@ -93,9 +92,7 @@ func _get_sorted_property_names(apply_filter: bool = false) -> PackedStringArray
 		return PackedStringArray()
 	
 	var property_names : PackedStringArray = PackedStringArray()
-	var props : Array[Property] = _get_properties()
-	
-	Property.sort_properties_custom_first(props)
+	var props : Array[Property] = _get_sorted_properties()
 	
 	if apply_filter: 
 		props = props.filter(_filter_by_search_choice) as Array[Property]
@@ -107,7 +104,7 @@ func _get_sorted_property_names(apply_filter: bool = false) -> PackedStringArray
 
 
 ## Returns a list of typesafe [Property] objects populated from the properties from [member target]
-func _get_properties() -> Array[Property]:
+func _get_sorted_properties() -> Array[Property]:
 	var properties : Array[Property] = []
 	var seen : Dictionary[String, bool] = {}
 	
@@ -128,6 +125,8 @@ func _get_properties() -> Array[Property]:
 	properties.append_array(script_properties)
 	properties.append_array(builtin_properties)
 	
+	Property.sort_properties_custom_first(properties)
+	
 	return properties
 
 
@@ -141,10 +140,18 @@ func _refresh_selected_properties() -> void:
 		return
 	
 	var property_names : PackedStringArray = _get_sorted_property_names()
+	var property_objs : Array[Property] = _get_sorted_properties()
 	
 	for i in selected_properties.size():
-		if selected_properties[i] != "" and selected_properties[i] not in property_names:
+		if selected_properties[i] not in property_names:
 			selected_properties[i] = ""
+	
+	for property in property_objs:
+		if property.name in selected_properties:
+			continue
+		property_objs.erase(property)
+	
+	selected_property_objs = property_objs
 	
 	notify_property_list_changed()
 

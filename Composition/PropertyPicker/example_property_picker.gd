@@ -1,0 +1,1 @@
+@tool class_name ExamplePropertyPicker extends PropertyPickerComponent
