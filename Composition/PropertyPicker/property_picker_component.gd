@@ -1,5 +1,6 @@
+@abstract
 @tool
-class_name PropertyPickerComponent extends Node
+class_name PropertyPickerComponent extends BaseComponent
 ## This is an extension of the [BaseComponent] class that allows for a component to be able to
 ## pick builtin, exported, and custom-defined properties off of a [Node] object. [br][br]
 ## To use the properties picked from a target, access [member selected_property_names] 
