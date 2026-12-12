@@ -2,7 +2,8 @@
 class_name PropertyPickerComponent extends Node
 ## This is an extension of the [BaseComponent] class that allows for a component to be able to
 ## pick builtin, exported, and custom-defined properties off of a [Node] object. [br][br]
-## To use the properties picked from a target, access [member selected_properties]
+## To use the properties picked from a target, access [member selected_properties] 
+## or [member selected_property_objs]
 
 
 ## This is an enum mapping to common [enum Variant.Type] values that we may want to save [br][br]
@@ -55,6 +56,9 @@ enum SearchFilter {
 
 
 ## This is the array of properties names as strings selected from the [member target] [br][br]
+## If you need more data about the selected properties, access [member selected_property_objs] to
+## get access to an array of [Property] objects containing the full description of the selected property
+## names, types, and usages [br][br]
 ## NOTE: This arr may contain empty or null values! 
 ## Try cleaning the array with [method Utils.filter_empty_string_values]:
 ## 
