@@ -66,6 +66,10 @@ enum SearchFilter {
 		if !Utils.string_array_content_is_equivalent(selected_properties, value):
 			selected_properties_changed.emit(value)
 		selected_properties = value
+		_refresh_selected_property_objs()
+
+## This is the array of properties as [Property] objects, containing data for the property's class, name, 
+## usage hints, etc. Look more at the [Property] class for more information
 var selected_property_objs : Array[Property] = []
 
 ## Emits upon a TRUE change to [member selected_properties]. [br][br]
@@ -85,14 +89,56 @@ func _ready() -> void:
 			target = get_parent()
 
 
+## This function updates the value of [member selected_property_objs] from the values the user selected
+## in the [member selected_properties] export array
+func _refresh_selected_property_objs() -> void:
+	# de-dupe properties by name, each should be unique by nature of being a valid property,
+	# so we keep track of previously seen names to be safe [doing a dict has check is avg O(1)!]
+	var seen : Dictionary[String, bool] = {}
+	
+	selected_property_objs.clear()
+	
+	for property_obj in _get_sorted_properties():
+		if !selected_properties.has(property_obj.name):
+			continue
+		if selected_property_objs.has(property_obj):
+			continue
+		if seen.has(property_obj.name):
+			continue
+		seen.set(property_obj.name, true)
+		selected_property_objs.append(property_obj)
+
+
+## Revalidates and refreshes the values held under [member selected_properties] [br][br]
+## NOTE: Selecting a property named [code]custom_var[/code] and then later changing
+## the name to [code]different_var[/code] will [u]UNSET[/u] the [code]custom_var[/code] element
+## under [member selected_properties]
+func _refresh_selected_properties() -> void:
+	if !target:
+		selected_properties.clear()
+		selected_property_objs.clear()
+		notify_property_list_changed()
+		return
+	
+	var property_objs : Array[Property] = _get_sorted_properties()
+	var property_names : PackedStringArray = _get_sorted_property_names(property_objs)
+	
+	for i in selected_properties.size():
+		if selected_properties[i] not in property_names:
+			selected_properties[i] = ""
+	
+	_refresh_selected_property_objs()
+	notify_property_list_changed()
+
+#region getters
 ## Returns a list of property names collected from [member target] [br][br]
 ## [param apply_filter] defines whether the list of properties is filtered down by [member search_filter]
-func _get_sorted_property_names(apply_filter: bool = false) -> PackedStringArray:
-	if target == null:
-		return PackedStringArray()
+func _get_sorted_property_names(props : Array[Property], apply_filter: bool = false) -> PackedStringArray:
+	#if target == null:
+	#	return PackedStringArray()
 	
 	var property_names : PackedStringArray = PackedStringArray()
-	var props : Array[Property] = _get_sorted_properties()
+	#var props : Array[Property] = _get_sorted_properties()
 	
 	if apply_filter: 
 		props = props.filter(_filter_by_search_choice) as Array[Property]
@@ -105,6 +151,8 @@ func _get_sorted_property_names(apply_filter: bool = false) -> PackedStringArray
 
 ## Returns a list of typesafe [Property] objects populated from the properties from [member target]
 func _get_sorted_properties() -> Array[Property]:
+	if target == null:
+		return []
 	var properties : Array[Property] = []
 	var seen : Dictionary[String, bool] = {}
 	
@@ -128,42 +176,16 @@ func _get_sorted_properties() -> Array[Property]:
 	Property.sort_properties_custom_first(properties)
 	
 	return properties
-
-
-## Revalidates and refreshes the values held under [member selected_properties] [br][br]
-## NOTE: Selecting a property named [code]custom_var[/code] and then later changing
-## the name to [code]different_var[/code] will [u]UNSET[/u] the [code]custom_var[/code] element
-## under [member selected_properties]
-func _refresh_selected_properties() -> void:
-	if !target:
-		selected_properties.clear()
-		selected_property_objs.clear()
-		notify_property_list_changed()
-		return
-	
-	var property_names : PackedStringArray = _get_sorted_property_names()
-	var property_objs : Array[Property] = _get_sorted_properties()
-	
-	for i in selected_properties.size():
-		if selected_properties[i] not in property_names:
-			selected_properties[i] = ""
-	
-	for property in property_objs:
-		if property.name in selected_properties:
-			continue
-		property_objs.erase(property)
-	
-	selected_property_objs = property_objs
-	
-	notify_property_list_changed()
+#endregion
 
 
 ## Overridden builtin function that sets [member selected_properties] and validates that properties
 ## under the arr still exist
 func _validate_property(property: Dictionary) -> void:
 	if property.name == "selected_properties":
+		var property_names : PackedStringArray = _get_sorted_property_names(_get_sorted_properties(), true)
 		property.hint = PROPERTY_HINT_TYPE_STRING
-		property.hint_string = "%d/%d:%s" % [TYPE_STRING, PROPERTY_HINT_ENUM, ",".join(_get_sorted_property_names(true))]
+		property.hint_string = "%d/%d:%s" % [TYPE_STRING, PROPERTY_HINT_ENUM, ",".join(property_names)]
 
 
 ## Filter helper for filtering out [Property] objects by [member search_filter] options
