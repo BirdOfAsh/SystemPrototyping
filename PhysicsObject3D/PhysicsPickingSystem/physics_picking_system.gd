@@ -2,8 +2,8 @@ class_name PhysicsPickingSystem extends Node3D
 
 @export var reference_frame : Node3D
 
-@onready var phys_detection_area_3d: PhysDetectionArea3D = %PhysDetectionArea3D as PhysDetectionArea3D
-@onready var pull_position: Marker3D = %PullPosition as Marker3D
+@onready var phys_detection_area_3d: PhysDetectionArea3D = %PhysDetectionArea3D
+@onready var pull_position: Marker3D = %PullPosition
 
 var last_collision : PhysicsObject3D = null:
 	set(new_last_collision):

@@ -9,6 +9,8 @@ const DAMPING : float = 1.0
 ## Share of the force cap reserved for braking
 const BRAKE_FRACTION : float = 0.7
 
+const TARGET_VELOCITY_FILTER_TIME : float = 0.05
+
 ## Overall speed (or stiffness) of the pull
 @export var stiffness : float = 30.0
 ## Meters the object may overshoot when the hand stops suddenly
@@ -44,54 +46,13 @@ var last_target_position : Vector3 = Vector3.INF
 var target_velocity : Vector3 = Vector3.ZERO
 
 
-#func integrate_forces(_state: PhysicsDirectBodyState3D) -> void:
-	#if picked and target_point != null:
-		#apply_force_towards_point(_state)
-#
-#
-#func _physics_process(delta: float) -> void:
-	#if target_point == null: return
-	#
-	#calc_target_velocity(target_point.global_position, last_target_position, delta)
-
-
-#func apply_force_towards_point(state : PhysicsDirectBodyState3D) -> void:
-	## Proportional gain is how hard to pull the object per meter of distance
-	## Futher away the harder it pulls, and pull is zero at the target
-	#var proportional_gain : float = stiffness * stiffness
-	## Resistance to velocity, acts like a shock absorber
-	## The difference between the target's velocity and the body's velocity
-	## High amounts brakes slower and smoother, but low amounts will bounce
-	#var derivative_gain : float = 2.0 * damping * stiffness
-	#var position_error : Vector3 = target_point.global_position - state.transform.origin
-	## Make the acceleration the error minus the friction
-	#var acceleration : Vector3 = proportional_gain * position_error + derivative_gain * (target_velocity - state.linear_velocity)
-	#
-	#state.apply_central_force((acceleration * phys_obj.mass))
-
-
-#func pick_up() -> void:
-	#if picked == false:
-		#picked = true
-#
-#
-#func put_down() -> void:
-	#if picked == true:
-		#picked = false
-
-
 func set_target_marker(new_target_marker : Marker3D) -> void:
 	target_point = new_target_marker
 
 
-#func calc_target_velocity(new_target_position : Vector3, old_target_position : Vector3, delta : float) -> void:
-	#target_velocity = (new_target_position - old_target_position)  / delta
-	#last_target_position = new_target_position
-
-
 func apply_force_towards_point(state : PhysicsDirectBodyState3D) -> void:
 	# Same PD behavior, expressed as a speed limit plus a velocity-matching term
-	var tau : float = 1.0 / (2.0 * DAMPING * stiffness)
+	var tau : float = maxf(1.0 / (2.0 * DAMPING * stiffness), state.step)
 	var speed_gain : float = stiffness / (2.0 * DAMPING)
 	var max_accel : float = max_force / phys_obj.mass
 
@@ -110,69 +71,84 @@ func apply_force_towards_point(state : PhysicsDirectBodyState3D) -> void:
 	desired_velocity = desired_velocity.limit_length(max_object_speed)
 	var acceleration : Vector3 = (desired_velocity - state.linear_velocity) / tau
 
-	state.apply_central_force((acceleration * phys_obj.mass).limit_length(max_force))
-
-
-func calc_target_velocity(new_target_position : Vector3, old_target_position : Vector3, delta : float) -> void:
-	target_velocity = ((new_target_position - old_target_position) / delta).limit_length(_max_object_speed())
-	last_target_position = new_target_position
+	var force : Vector3 = (acceleration * phys_obj.mass).limit_length(max_force)
+	state.apply_central_force(force)
+	#_debug_report(state, distance, force)
 
 
 func _max_object_speed() -> float:
 	return sqrt(2.0 * BRAKE_FRACTION * (max_force / phys_obj.mass) * overshoot_budget)
 
 
-## The body the hand belongs to (player body now, XROrigin3D in VR). Held objects ride along with it.
 var reference_frame : Node3D:
 	set(new_frame):
 		reference_frame = new_frame
 		_reset_frame_tracking()
 
 var _last_frame_transform : Transform3D = Transform3D.IDENTITY
-var _frame_delta : Transform3D = Transform3D.IDENTITY
 
 
 func _reset_frame_tracking() -> void:
-	_frame_delta = Transform3D.IDENTITY
 	if reference_frame != null:
 		_last_frame_transform = reference_frame.global_transform
 
 
-func _physics_process(delta: float) -> void:
-	if target_point == null: return
-	_update_frame_delta()
-	# Carry last tick's target through the body's motion so only hand motion counts as velocity
-	last_target_position = _frame_delta * last_target_position
-	calc_target_velocity(target_point.global_position, last_target_position, delta)
-
-
-func _update_frame_delta() -> void:
-	if reference_frame == null:
-		_frame_delta = Transform3D.IDENTITY
+func integrate_forces(state : PhysicsDirectBodyState3D) -> void:
+	if not picked or target_point == null:
 		return
+	var frame_delta : Transform3D = _consume_frame_delta()
+	_carry_with_frame(state, frame_delta)
+	_update_target_velocity(state.step, frame_delta)
+	apply_force_towards_point(state)
+
+
+## Share of the body's turn that carries the held object directly.
+## 1.0 = rigid (exact), 0.0 = fully followed like pitch.
+const TURN_CARRY : float = 0.5
+
+
+func _consume_frame_delta() -> Transform3D:
+	if reference_frame == null:
+		return Transform3D.IDENTITY
 	var now : Transform3D = reference_frame.global_transform
-	_frame_delta = now * _last_frame_transform.affine_inverse()
+	var last : Transform3D = _last_frame_transform
 	_last_frame_transform = now
+	var full_turn : Quaternion = (now.basis * last.basis.inverse()).get_rotation_quaternion()
+	var carried_turn : Quaternion = Quaternion.IDENTITY.slerp(full_turn, TURN_CARRY)
+	# Rotate by the carried share about the old origin, then move to the new origin
+	return Transform3D(Basis(carried_turn), now.origin) * Transform3D(Basis.IDENTITY, -last.origin)
 
 
-func integrate_forces(_state: PhysicsDirectBodyState3D) -> void:
-	if picked and target_point != null:
-		_carry_with_frame(_state)
-		apply_force_towards_point(_state)
+func _carry_with_frame(state : PhysicsDirectBodyState3D, frame_delta : Transform3D) -> void:
+	if frame_delta.is_equal_approx(Transform3D.IDENTITY):
+		return
+	state.transform = frame_delta * state.transform
+	state.linear_velocity = frame_delta.basis * state.linear_velocity
+	state.angular_velocity = frame_delta.basis * state.angular_velocity
 
 
-func _carry_with_frame(state : PhysicsDirectBodyState3D) -> void:
-	state.transform = _frame_delta * state.transform
-	state.linear_velocity = _frame_delta.basis * state.linear_velocity
-	state.angular_velocity = _frame_delta.basis * state.angular_velocity
-	_frame_delta = Transform3D.IDENTITY
+func _update_target_velocity(delta : float, frame_delta : Transform3D) -> void:
+	var new_position : Vector3 = target_point.global_position
+	var carried_last : Vector3 = frame_delta * last_target_position
+	var raw : Vector3 = (new_position - carried_last) / delta
+	var alpha : float = 1.0 - exp(-delta / TARGET_VELOCITY_FILTER_TIME)
+	target_velocity = target_velocity.lerp(raw, alpha).limit_length(_max_object_speed())
+	# target_velocity = Vector3.ZERO   # uncomment to test without the velocity matching
+	last_target_position = new_position
 
 
-func pick_up(new_target : Marker3D, new_frame : Node3D) -> void:
+var _saved_gravity_scale : float = 1.0
+var _saved_linear_damp : float = 0.0
+var _saved_linear_damp_mode : RigidBody3D.DampMode = RigidBody3D.DAMP_MODE_COMBINE
+var _ignored_bodies : Array[PhysicsBody3D] = []
+
+
+func pick_up(new_target : Marker3D, new_frame : Node3D, ignored_bodies : Array[PhysicsBody3D] = []) -> void:
 	if picked:
 		return
-	reference_frame = new_frame   # the setter resets frame tracking to the frame's current transform
-	target_point = new_target     # the setter records the starting target position
+	reference_frame = new_frame
+	target_point = new_target
+	_hold_physics_on(ignored_bodies)
 	picked = true
 
 
@@ -180,5 +156,47 @@ func put_down() -> void:
 	if not picked:
 		return
 	picked = false
+	_hold_physics_off()
 	target_point = null
 	reference_frame = null
+
+
+func _hold_physics_on(ignored_bodies : Array[PhysicsBody3D]) -> void:
+	_saved_gravity_scale = phys_obj.gravity_scale
+	_saved_linear_damp = phys_obj.linear_damp
+	_saved_linear_damp_mode = phys_obj.linear_damp_mode
+	phys_obj.gravity_scale = 0.0
+	phys_obj.linear_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
+	phys_obj.linear_damp = 0.0
+	_ignored_bodies = ignored_bodies
+	for body in _ignored_bodies:
+		phys_obj.add_collision_exception_with(body)
+		body.add_collision_exception_with(phys_obj)
+
+
+func _hold_physics_off() -> void:
+	phys_obj.gravity_scale = _saved_gravity_scale
+	phys_obj.linear_damp_mode = _saved_linear_damp_mode
+	phys_obj.linear_damp = _saved_linear_damp
+	for body in _ignored_bodies:
+		phys_obj.remove_collision_exception_with(body)
+		body.remove_collision_exception_with(phys_obj)
+	_ignored_bodies = []
+
+
+const DEBUG_PRINT : bool = true
+var _debug_tick : int = 0
+
+
+func _debug_report(state : PhysicsDirectBodyState3D, distance : float, force : Vector3) -> void:
+	if not DEBUG_PRINT:
+		return
+	_debug_tick += 1
+	if _debug_tick % 6 != 0:   # every 6th tick, about 20 lines per second at 120 Hz
+		return
+	print("dist %.3f  obj %.2f / cap %.2f  hand %.2f  force %3.0f%%" % [
+		distance,
+		state.linear_velocity.length(),
+		_max_object_speed(),
+		target_velocity.length(),
+		100.0 * force.length() / max_force])
