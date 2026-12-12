@@ -70,14 +70,17 @@ enum SearchFilter {
 
 ## This is the array of properties as [Property] objects, containing data for the property's class, name, 
 ## usage hints, etc. Look more at the [Property] class for more information
-var selected_property_objs : Array[Property] = []
+var selected_property_objs : Array[Property] = []:
+	set(value):
+		selected_property_objs = value
+		selected_property_objs_changed.emit(selected_property_objs)
 
 ## Emits upon a TRUE change to [member selected_properties]. [br][br]
 ## NOTE: Adding or removing empty elements to the arr does not trigger this signal
 signal selected_properties_changed(value : Array[String])
 signal search_filter_changed(value : SearchFilter) ## Emits upon [member search_filter] changing in value
 signal target_changed(value : Node) ## Emits upon [member target] pointing to a different target
-
+signal selected_property_objs_changed(value : Array[Property]) ## Emits upon [member selected_property_objs] updating
 
 func _ready() -> void:
 	_refresh_selected_properties()
@@ -120,8 +123,7 @@ func _refresh_selected_properties() -> void:
 		notify_property_list_changed()
 		return
 	
-	var property_objs : Array[Property] = _get_sorted_properties()
-	var property_names : PackedStringArray = _get_sorted_property_names(property_objs)
+	var property_names : PackedStringArray = _get_sorted_property_names()
 	
 	for i in selected_properties.size():
 		if selected_properties[i] not in property_names:
@@ -133,12 +135,12 @@ func _refresh_selected_properties() -> void:
 #region getters
 ## Returns a list of property names collected from [member target] [br][br]
 ## [param apply_filter] defines whether the list of properties is filtered down by [member search_filter]
-func _get_sorted_property_names(props : Array[Property], apply_filter: bool = false) -> PackedStringArray:
-	#if target == null:
-	#	return PackedStringArray()
+func _get_sorted_property_names(apply_filter: bool = false) -> PackedStringArray:
+	if target == null:
+		return PackedStringArray()
 	
 	var property_names : PackedStringArray = PackedStringArray()
-	#var props : Array[Property] = _get_sorted_properties()
+	var props : Array[Property] = _get_sorted_properties()
 	
 	if apply_filter: 
 		props = props.filter(_filter_by_search_choice) as Array[Property]
@@ -183,7 +185,7 @@ func _get_sorted_properties() -> Array[Property]:
 ## under the arr still exist
 func _validate_property(property: Dictionary) -> void:
 	if property.name == "selected_properties":
-		var property_names : PackedStringArray = _get_sorted_property_names(_get_sorted_properties(), true)
+		var property_names : PackedStringArray = _get_sorted_property_names(true)
 		property.hint = PROPERTY_HINT_TYPE_STRING
 		property.hint_string = "%d/%d:%s" % [TYPE_STRING, PROPERTY_HINT_ENUM, ",".join(property_names)]
 

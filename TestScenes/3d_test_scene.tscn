@@ -113,7 +113,6 @@ collision_mask = 1
 [node name="ExamplePropertyPicker" type="Node" parent="Player" unique_id=1838882896 node_paths=PackedStringArray("target")]
 script = ExtResource("3_82ios")
 target = NodePath("..")
-selected_properties = Array[String](["physics_enabled", "look_enabled", "head", "speed"])
 metadata/_custom_type_script = "uid://c3jxya6u8bhxu"
 
 [node name="TestPhysObj" parent="." unique_id=1408231793 instance=ExtResource("4_gavsq")]
