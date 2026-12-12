@@ -79,7 +79,7 @@ func _ready() -> void:
 	_refresh_selected_properties()
 	
 	# editor-only stuff
-	if !Engine.is_editor_hint():
+	if Engine.is_editor_hint():
 		# sets the target to the parent as default, if no other val already exists
 		if get_parent() != null:
 			target = get_parent()
