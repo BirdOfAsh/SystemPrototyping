@@ -93,7 +93,7 @@ func _ready() -> void:
 	# editor-only stuff
 	if Engine.is_editor_hint():
 		# sets the target to the parent as default, if no other val already exists
-		if get_parent() != null:
+		if target == null and get_parent() != null:
 			target = get_parent()
 
 
@@ -103,18 +103,18 @@ func _refresh_selected_properties() -> void:
 	# de-dupe properties by name, each should be unique by nature of being a valid property,
 	# so we keep track of previously seen names to be safe [doing a dict has check is avg O(1)!]
 	var seen : Dictionary[String, bool] = {}
-	
-	selected_properties.clear()
+	var refreshed : Array[Property] = []
 	
 	for property_obj in _get_sorted_properties():
 		if !selected_property_names.has(property_obj.name):
 			continue
-		if selected_properties.has(property_obj):
-			continue
 		if seen.has(property_obj.name):
 			continue
 		seen.set(property_obj.name, true)
-		selected_properties.append(property_obj)
+		refreshed.append(property_obj)
+	
+	# assigning (instead of mutating) runs the setter, which emits the signal
+	selected_properties = refreshed
 
 
 ## Revalidates and refreshes the values held under [member selected_property_names] [br][br]
@@ -124,7 +124,7 @@ func _refresh_selected_properties() -> void:
 func _refresh_selected_property_names() -> void:
 	if !target:
 		selected_property_names.clear()
-		selected_properties.clear()
+		selected_properties = []
 		notify_property_list_changed()
 		return
 	
@@ -171,10 +171,7 @@ func _get_sorted_properties() -> Array[Property]:
 		seen.set(script_prop.name, true)
 	
 	# eliminating duplicates from builtin properties
-	for builtin_prop in builtin_properties:
-		if !seen.has(builtin_prop.name):
-			continue
-		builtin_properties.erase(builtin_prop)
+	builtin_properties = builtin_properties.filter(func(prop: Property) -> bool: return !seen.has(prop.name))
 	
 	# combine arrays, putting script props over builtin props
 	properties.append_array(script_properties)

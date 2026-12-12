@@ -117,6 +117,7 @@ reference_frame = NodePath("../../../..")
 [node name="ExamplePropertyPicker" type="Node" parent="Player" unique_id=2101142202 node_paths=PackedStringArray("target")]
 script = ExtResource("3_82ios")
 target = NodePath("..")
+selected_property_names = Array[String](["head", "physics_enabled", "look_enabled"])
 metadata/_custom_type_script = "uid://c3jxya6u8bhxu"
 
 [node name="TestPhysObj" parent="." unique_id=1408231793 instance=ExtResource("4_gavsq")]
