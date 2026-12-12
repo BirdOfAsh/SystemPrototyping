@@ -1,0 +1,116 @@
+[gd_scene format=3 uid="uid://dq521yv540kc4"]
+
+[ext_resource type="PackedScene" uid="uid://do0myq6fv7yt8" path="res://Content/Player/player.tscn" id="1_0nwbt"]
+[ext_resource type="Script" uid="uid://bs7obevv0opd3" path="res://TestScenes/3d_test_scene.gd" id="1_s4kwc"]
+[ext_resource type="PackedScene" uid="uid://y0rr75najo88" path="res://PhysicsObject3D/RayPhysObj3D/ray_phys_obj_3d.tscn" id="3_gavsq"]
+[ext_resource type="PackedScene" uid="uid://ds87hfmmk2l14" path="res://TestScenes/TestObject/test_phys_obj.tscn" id="4_gavsq"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_0nwbt"]
+sky_top_color = Color(0.4419165, 0.43537632, 0.5649791, 1)
+sky_horizon_color = Color(0.62645036, 0.63282555, 0.84245753, 1)
+
+[sub_resource type="Sky" id="Sky_cvhhh"]
+sky_material = SubResource("ProceduralSkyMaterial_0nwbt")
+
+[sub_resource type="Environment" id="Environment_g4v7s"]
+background_mode = 2
+background_color = Color(0.99999946, 0.82111347, 0.54216605, 1)
+sky = SubResource("Sky_cvhhh")
+ambient_light_source = 3
+ambient_light_color = Color(0.5913259, 0.9406827, 1, 1)
+
+[sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_yf5fn"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cvhhh"]
+albedo_color = Color(0.5211406, 0.5211406, 0.5211405, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_g4v7s"]
+material = SubResource("StandardMaterial3D_cvhhh")
+size = Vector2(20, 20)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g4v7s"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yf5fn"]
+albedo_color = Color(1, 0.31, 0.31, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g4v7s"]
+material = SubResource("StandardMaterial3D_yf5fn")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cvhhh"]
+size = Vector3(1, 1, 2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0nwbt"]
+albedo_color = Color(0.3452798, 0.6328915, 0.75803524, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_s4kwc"]
+material = SubResource("StandardMaterial3D_0nwbt")
+size = Vector3(1, 1, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gavsq"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gavsq"]
+albedo_color = Color(0.33901036, 0.67417973, 0.42607498, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_82ios"]
+material = SubResource("StandardMaterial3D_gavsq")
+
+[node name="3DTestScene" type="Node3D" unique_id=1054109051]
+script = ExtResource("1_s4kwc")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1231319004]
+environment = SubResource("Environment_g4v7s")
+
+[node name="WorldObjects" type="Node" parent="." unique_id=115386444]
+
+[node name="Floor" type="StaticBody3D" parent="WorldObjects" unique_id=477069360]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldObjects/Floor" unique_id=1436197008]
+shape = SubResource("WorldBoundaryShape3D_yf5fn")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WorldObjects/Floor" unique_id=808323236]
+mesh = SubResource("PlaneMesh_g4v7s")
+
+[node name="RedCube" type="StaticBody3D" parent="WorldObjects" unique_id=572210300]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1287117, 0.49707818, -6.5414877)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldObjects/RedCube" unique_id=1949267311]
+shape = SubResource("BoxShape3D_g4v7s")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WorldObjects/RedCube" unique_id=1344053561]
+mesh = SubResource("BoxMesh_g4v7s")
+
+[node name="BlueCube" type="StaticBody3D" parent="WorldObjects" unique_id=1628914573]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.654066, 0.49707866, -3.0340922)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldObjects/BlueCube" unique_id=519638714]
+shape = SubResource("BoxShape3D_cvhhh")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WorldObjects/BlueCube" unique_id=555671738]
+mesh = SubResource("BoxMesh_s4kwc")
+
+[node name="GreenCube" type="StaticBody3D" parent="WorldObjects" unique_id=267989545]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1422498, 0.49707866, -3.9549685)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldObjects/GreenCube" unique_id=287917178]
+shape = SubResource("BoxShape3D_gavsq")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WorldObjects/GreenCube" unique_id=1137159064]
+mesh = SubResource("BoxMesh_82ios")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1490893086]
+transform = Transform3D(-0.8042758, -0.5942562, 0, 0.2879123, -0.38966507, 0.8747958, -0.5198528, 0.7035771, 0.48449185, 0, 50.36818, 0)
+
+[node name="Player" parent="." unique_id=1495724798 instance=ExtResource("1_0nwbt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3914839, 0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Camera3D" type="Camera3D" parent="Player/Head" parent_id_path=PackedInt32Array(1495724798, 37865752) index="0" unique_id=1345355930]
+
+[node name="RayPhysObj3D" parent="Player/Head" parent_id_path=PackedInt32Array(1495724798, 37865752) index="1" unique_id=560712455 instance=ExtResource("3_gavsq")]
+
+[node name="TestPhysObj" parent="." unique_id=1408231793 instance=ExtResource("4_gavsq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1237597, 1.2048957, 0)
+
+[editable path="Player"]
+[editable path="Player/Head/RayPhysObj3D"]

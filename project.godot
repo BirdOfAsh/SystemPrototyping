@@ -29,7 +29,6 @@ window/stretch/mode="canvas_items"
 
 folder_colors={
 "res://Addons/": "gray",
-"res://Composition/BaseClass/": "gray",
 "res://Composition/Examples/": "blue",
 "res://Composition/PropertyPicker/": "green",
 "res://Content/": "yellow",
