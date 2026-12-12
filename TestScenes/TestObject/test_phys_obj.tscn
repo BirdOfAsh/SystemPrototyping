@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dqpnj0ew2xu5c" path="res://PhysicsObject3D/physics_object_3d.gd" id="1_lr5bg"]
 [ext_resource type="Script" uid="uid://cmwf77s5ai3qf" path="res://PhysicsObject3D/PhysObj3DComponent/pickable_phys_obj_3d_comp.gd" id="2_qwwob"]
+[ext_resource type="Script" uid="uid://b4xg3mosb78nb" path="res://Composition/ComponentManager/component_manager.gd" id="3_ukq2l"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_g4v7s"]
 radius = 0.3
@@ -10,14 +11,10 @@ radius = 0.3
 radius = 0.3
 height = 0.6
 
-[node name="TestPhysObj" type="RigidBody3D" unique_id=1408231793 node_paths=PackedStringArray("component_list")]
+[node name="TestPhysObj" type="RigidBody3D" unique_id=1408231793 node_paths=PackedStringArray("component_manager")]
 script = ExtResource("1_lr5bg")
-component_list = [null]
+component_manager = NodePath("ComponentManager")
 metadata/_custom_type_script = "uid://dqpnj0ew2xu5c"
-
-[node name="PickablePhysObj3DComponent" type="Node" parent="." unique_id=769121979]
-script = ExtResource("2_qwwob")
-metadata/_custom_type_script = "uid://cmwf77s5ai3qf"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1274070880]
 shape = SubResource("SphereShape3D_g4v7s")
@@ -25,3 +22,12 @@ debug_color = Color(0.92939943, 0.0009966916, 0.97192067, 0.41960785)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=778311442]
 mesh = SubResource("SphereMesh_g4v7s")
+
+[node name="ComponentManager" type="Node" parent="." unique_id=472665063 node_paths=PackedStringArray("node_reference")]
+script = ExtResource("3_ukq2l")
+node_reference = NodePath("..")
+metadata/_custom_type_script = "uid://b4xg3mosb78nb"
+
+[node name="PickablePhysObj3DComponent" type="Node" parent="ComponentManager" unique_id=769121979]
+script = ExtResource("2_qwwob")
+metadata/_custom_type_script = "uid://cmwf77s5ai3qf"

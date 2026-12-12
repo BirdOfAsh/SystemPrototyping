@@ -44,10 +44,6 @@ var last_target_position : Vector3 = Vector3.INF
 var target_velocity : Vector3 = Vector3.ZERO
 
 
-func component_setup(new_phys_obj : PhysicsObject3D) -> void:
-	super(new_phys_obj)
-
-
 func integrate_forces(_state: PhysicsDirectBodyState3D) -> void:
 	if picked and target_point != null:
 		apply_force_towards_point(_state)
