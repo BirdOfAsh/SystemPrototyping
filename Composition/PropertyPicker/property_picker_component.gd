@@ -2,8 +2,8 @@
 class_name PropertyPickerComponent extends Node
 ## This is an extension of the [BaseComponent] class that allows for a component to be able to
 ## pick builtin, exported, and custom-defined properties off of a [Node] object. [br][br]
-## To use the properties picked from a target, access [member selected_properties] 
-## or [member selected_property_objs]
+## To use the properties picked from a target, access [member selected_property_names] 
+## or [member selected_properties]
 
 
 ## This is an enum mapping to common [enum Variant.Type] values that we may want to save [br][br]
@@ -26,68 +26,68 @@ enum SearchFilter {
 
 
 ## This is the target to pick properties from. When you set [member target] to a node, you will
-## be able to populate the values under [member selected_properties] with valid strings
+## be able to populate the values under [member selected_property_names] with valid strings
 ## representing the properties built in to and defined in the object stored under [member target]
 @export var target: Node:
 	set(value):
 		if target:
-			Utils.disconnect_safely(target.script_changed, _refresh_selected_properties)
-			Utils.disconnect_safely(target.property_list_changed, _refresh_selected_properties)
+			Utils.disconnect_safely(target.script_changed, _refresh_selected_property_names)
+			Utils.disconnect_safely(target.property_list_changed, _refresh_selected_property_names)
 		if target != value:
 			target = value
 			target_changed.emit(value)
 		if target:
-			Utils.connect_safely(target.script_changed, _refresh_selected_properties)
-			Utils.connect_safely(target.property_list_changed, _refresh_selected_properties)
+			Utils.connect_safely(target.script_changed, _refresh_selected_property_names)
+			Utils.connect_safely(target.property_list_changed, _refresh_selected_property_names)
 		else:
-			selected_properties.clear()
+			selected_property_names.clear()
 		
-		_refresh_selected_properties()
+		_refresh_selected_property_names()
 
 
 ## [member search_filter] filters down the selectable options when populating 
-## [member selected_properties] to create a more readable and easily selectable format [br][br]
+## [member selected_property_names] to create a more readable and easily selectable format [br][br]
 ## NOTE: Setting [member search_filter] does NOT clear the other properties already set in the arr
 @export var search_filter: SearchFilter = SearchFilter.NONE:
 	set(value):
 		search_filter = value
 		search_filter_changed.emit(search_filter)
-		_refresh_selected_properties()
+		_refresh_selected_property_names()
 
 
 ## This is the array of properties names as strings selected from the [member target] [br][br]
-## If you need more data about the selected properties, access [member selected_property_objs] to
+## If you need more data about the selected properties, access [member selected_properties] to
 ## get access to an array of [Property] objects containing the full description of the selected property
 ## names, types, and usages [br][br]
 ## NOTE: This arr may contain empty or null values! 
 ## Try cleaning the array with [method Utils.filter_empty_string_values]:
 ## 
 ## [codeblock]
-## var cleaned_arr : Array[String] = property_picker.selected_properties.filter(Utils.filter_empty_string_values)
+## var cleaned_arr : Array[String] = property_picker.selected_property_names.filter(Utils.filter_empty_string_values)
 ## [/codeblock]
-@export var selected_properties: Array[String] = []:
+@export var selected_property_names: Array[String] = []:
 	set(value):
-		if !Utils.string_array_content_is_equivalent(selected_properties, value):
-			selected_properties_changed.emit(value)
-		selected_properties = value
-		_refresh_selected_property_objs()
+		if !Utils.string_array_content_is_equivalent(selected_property_names, value):
+			selected_property_names_changed.emit(value)
+		selected_property_names = value
+		_refresh_selected_properties()
 
 ## This is the array of properties as [Property] objects, containing data for the property's class, name, 
-## usage hints, etc. Look more at the [Property] class for more information
-var selected_property_objs : Array[Property] = []:
+## usage hints, etc. Look more at thes [Property] class for more information
+var selected_properties : Array[Property] = []:
 	set(value):
-		selected_property_objs = value
-		selected_property_objs_changed.emit(selected_property_objs)
+		selected_properties = value
+		selected_properties_changed.emit(selected_properties)
 
-## Emits upon a TRUE change to [member selected_properties]. [br][br]
+## Emits upon a TRUE change to [member selected_property_names]. [br][br]
 ## NOTE: Adding or removing empty elements to the arr does not trigger this signal
-signal selected_properties_changed(value : Array[String])
+signal selected_property_names_changed(value : Array[String])
 signal search_filter_changed(value : SearchFilter) ## Emits upon [member search_filter] changing in value
 signal target_changed(value : Node) ## Emits upon [member target] pointing to a different target
-signal selected_property_objs_changed(value : Array[Property]) ## Emits upon [member selected_property_objs] updating
+signal selected_properties_changed(value : Array[Property]) ## Emits upon [member selected_properties] updating
 
 func _ready() -> void:
-	_refresh_selected_properties()
+	_refresh_selected_property_names()
 	
 	# editor-only stuff
 	if Engine.is_editor_hint():
@@ -96,44 +96,44 @@ func _ready() -> void:
 			target = get_parent()
 
 
-## This function updates the value of [member selected_property_objs] from the values the user selected
-## in the [member selected_properties] export array
-func _refresh_selected_property_objs() -> void:
+## This function updates the value of [member selected_properties] from the values the user selected
+## in the [member selected_property_names] export array
+func _refresh_selected_properties() -> void:
 	# de-dupe properties by name, each should be unique by nature of being a valid property,
 	# so we keep track of previously seen names to be safe [doing a dict has check is avg O(1)!]
 	var seen : Dictionary[String, bool] = {}
 	
-	selected_property_objs.clear()
+	selected_properties.clear()
 	
 	for property_obj in _get_sorted_properties():
-		if !selected_properties.has(property_obj.name):
+		if !selected_property_names.has(property_obj.name):
 			continue
-		if selected_property_objs.has(property_obj):
+		if selected_properties.has(property_obj):
 			continue
 		if seen.has(property_obj.name):
 			continue
 		seen.set(property_obj.name, true)
-		selected_property_objs.append(property_obj)
+		selected_properties.append(property_obj)
 
 
-## Revalidates and refreshes the values held under [member selected_properties] [br][br]
+## Revalidates and refreshes the values held under [member selected_property_names] [br][br]
 ## NOTE: Selecting a property named [code]custom_var[/code] and then later changing
 ## the name to [code]different_var[/code] will [u]UNSET[/u] the [code]custom_var[/code] element
-## under [member selected_properties]
-func _refresh_selected_properties() -> void:
+## under [member selected_property_names]
+func _refresh_selected_property_names() -> void:
 	if !target:
+		selected_property_names.clear()
 		selected_properties.clear()
-		selected_property_objs.clear()
 		notify_property_list_changed()
 		return
 	
 	var property_names : PackedStringArray = _get_sorted_property_names()
 	
-	for i in selected_properties.size():
-		if selected_properties[i] not in property_names:
-			selected_properties[i] = ""
+	for i in selected_property_names.size():
+		if selected_property_names[i] not in property_names:
+			selected_property_names[i] = ""
 	
-	_refresh_selected_property_objs()
+	_refresh_selected_properties()
 	notify_property_list_changed()
 
 #region getters
@@ -185,10 +185,10 @@ func _get_sorted_properties() -> Array[Property]:
 #endregion
 
 
-## Overridden builtin function that sets [member selected_properties] and validates that properties
+## Overridden builtin function that sets [member selected_property_names] and validates that properties
 ## under the arr still exist
 func _validate_property(property: Dictionary) -> void:
-	if property.name == "selected_properties":
+	if property.name == "selected_property_names":
 		var property_names : PackedStringArray = _get_sorted_property_names(true)
 		property.hint = PROPERTY_HINT_TYPE_STRING
 		property.hint_string = "%d/%d:%s" % [TYPE_STRING, PROPERTY_HINT_ENUM, ",".join(property_names)]

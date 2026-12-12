@@ -110,7 +110,7 @@ collision_mask = 1
 
 [node name="RayPhysObj3D" parent="Player/Head" parent_id_path=PackedInt32Array(1495724798, 37865752) index="1" unique_id=560712455 instance=ExtResource("3_gavsq")]
 
-[node name="ExamplePropertyPicker" type="Node" parent="Player" unique_id=1838882896 node_paths=PackedStringArray("target")]
+[node name="ExamplePropertyPicker" type="Node" parent="Player" unique_id=209082416 node_paths=PackedStringArray("target")]
 script = ExtResource("3_82ios")
 target = NodePath("..")
 metadata/_custom_type_script = "uid://c3jxya6u8bhxu"
