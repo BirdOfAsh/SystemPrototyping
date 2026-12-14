@@ -153,6 +153,7 @@ func pick_up(new_target : Marker3D, new_frame : Node3D, ignored_bodies : Array[P
 
 
 func put_down() -> void:
+	
 	if not picked:
 		return
 	picked = false

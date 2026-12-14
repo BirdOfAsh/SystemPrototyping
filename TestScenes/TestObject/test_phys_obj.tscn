@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://dqpnj0ew2xu5c" path="res://PhysicsObject3D/physics_object_3d.gd" id="1_lr5bg"]
 [ext_resource type="Script" uid="uid://cmwf77s5ai3qf" path="res://PhysicsObject3D/PhysObj3DComponent/pickable_phys_obj_3d_comp.gd" id="2_qwwob"]
 [ext_resource type="Script" uid="uid://b4xg3mosb78nb" path="res://Composition/ComponentManager/component_manager.gd" id="3_ukq2l"]
+[ext_resource type="Script" uid="uid://cubexwsseyy8x" path="res://Addons/Tween Components/Scripts/TweenResources/property_tween.gd" id="4_ttcjs"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_g4v7s"]
 radius = 0.3
@@ -10,6 +11,10 @@ radius = 0.3
 [sub_resource type="SphereMesh" id="SphereMesh_g4v7s"]
 radius = 0.3
 height = 0.6
+
+[sub_resource type="Curve" id="Curve_h1xu6"]
+_data = [Vector2(0, 0), 0.0, 4.3080215, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
 
 [node name="TestPhysObj" type="RigidBody3D" unique_id=1408231793 node_paths=PackedStringArray("component_manager")]
 script = ExtResource("1_lr5bg")
@@ -31,3 +36,22 @@ metadata/_custom_type_script = "uid://b4xg3mosb78nb"
 [node name="PickablePhysObj3DComponent" type="Node" parent="ComponentManager" unique_id=769121979]
 script = ExtResource("2_qwwob")
 metadata/_custom_type_script = "uid://cmwf77s5ai3qf"
+
+[node name="PropertyTween" type="Node" parent="." unique_id=265572707 node_paths=PackedStringArray("target")]
+script = ExtResource("4_ttcjs")
+_types = {
+"scale": 9
+}
+_values = {
+"scale/end": Vector3(2, 2, 2),
+"scale/reset": Vector3(1, 1, 1),
+"scale/start": Vector3(0, 0, 0),
+"scale/use_current_as_end": false,
+"scale/use_current_as_start": true
+}
+use_custom_curve = true
+transition_curve = SubResource("Curve_h1xu6")
+target = NodePath("../MeshInstance3D")
+search_filter = 9
+selected_property_names = Array[String](["scale"])
+metadata/_custom_type_script = "uid://cubexwsseyy8x"
