@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://y0rr75najo88" path="res://PhysicsObject3D/RayPhysObj3D/ray_phys_obj_3d.tscn" id="3_5ak80"]
 [ext_resource type="PackedScene" uid="uid://ds87hfmmk2l14" path="res://TestScenes/TestObject/test_phys_obj.tscn" id="4_1mjdc"]
 [ext_resource type="Script" uid="uid://dfqnhi12hdnwb" path="res://SaveSystem/load_scheduler.gd" id="6_5ak80"]
+[ext_resource type="Script" uid="uid://cb6trpmfpvkmt" path="res://SaveSystem/data_broker.gd" id="7_1mjdc"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_0nwbt"]
 sky_top_color = Color(0.4419165, 0.43537632, 0.5649791, 1)
@@ -112,6 +113,7 @@ transform = Transform3D(-0.8042758, -0.5942562, 1.7710216e-08, 0.2879123, -0.389
 script = ExtResource("1_rdo0j")
 file_name = "DirectionalLight3D"
 target = NodePath("..")
+selected_property_names = Array[String](["light_color", "position"])
 metadata/_custom_type_script = "uid://q8664vls6os3"
 
 [node name="Player" parent="." unique_id=1495724798 instance=ExtResource("2_o7b83")]
@@ -131,6 +133,8 @@ reference_frame = NodePath("../../../..")
 script = ExtResource("1_rdo0j")
 file_name = "Player"
 target = NodePath("..")
+search_filter = 2
+selected_property_names = Array[String](["physics_enabled", "acceleration", "speed"])
 metadata/_custom_type_script = "uid://q8664vls6os3"
 
 [node name="TestPhysObj" parent="." unique_id=1408231793 instance=ExtResource("4_1mjdc")]
@@ -141,12 +145,19 @@ script = ExtResource("1_rdo0j")
 load_stage = 2
 file_name = "TestPhysObj"
 target = NodePath("..")
+search_filter = 3
+selected_property_names = Array[String](["can_sleep", "mass"])
 metadata/_custom_type_script = "uid://q8664vls6os3"
 
 [node name="LoadScheduler" type="Node" parent="." unique_id=1375532279]
 unique_name_in_owner = true
 script = ExtResource("6_5ak80")
 metadata/_custom_type_script = "uid://dfqnhi12hdnwb"
+
+[node name="DataBroker" type="Node" parent="." unique_id=325051304]
+unique_name_in_owner = true
+script = ExtResource("7_1mjdc")
+metadata/_custom_type_script = "uid://cb6trpmfpvkmt"
 
 [editable path="Player"]
 [editable path="Player/Head/Camera3D/RayPhysObj3D"]

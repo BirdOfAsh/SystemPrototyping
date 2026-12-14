@@ -7,7 +7,6 @@ const GROUP : String = "SaveHandler"
 ## Stage that this node will load in
 @export var load_stage : int = 0
 @export var file_name : String = ""
-@export var chunked : bool = false
 
 func _ready() -> void:
 	super()
@@ -25,7 +24,7 @@ func _ready() -> void:
 ## but [member selected_property_names] does not contain the property name,
 ## the property [u]IS NOT LOADED[/u]
 func load_data() -> void:
-	var data : Dictionary = DataBroker.from_file()
+	var data : Dictionary = DataBroker.get_save_data(file_name)
 	for property_name in selected_property_names:
 		if !data.has(property_name):
 			continue
@@ -33,7 +32,9 @@ func load_data() -> void:
 			continue
 		var value : Variant = JSON.to_native(data.get(property_name))
 		target.set(property_name, value)
+		print('set: %s to %s on %s' % [property_name, value, target.name])
 	print('%s loaded' % target.name)
+	print()
 	await get_tree().process_frame
 
 
@@ -45,6 +46,7 @@ func get_data() -> Dictionary[String, Variant]:
 		var value : Variant = target.get(property.name)
 		if value is Object:
 			continue
+		
 		data.set(property.name, JSON.from_native(value))
 	
 	return data
