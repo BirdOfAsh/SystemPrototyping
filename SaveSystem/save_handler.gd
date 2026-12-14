@@ -4,9 +4,6 @@ class_name SaveHandler extends PropertyPickerComponent
 const GROUP : String = "SaveHandler"
 
 
-@warning_ignore("unused_signal") signal loaded(node : Node)
-@warning_ignore("unused_signal") signal ping_response(node : Node)
-
 ## Stage that this node will load in. Default is 0
 var load_stage : int
 var save_data : Dictionary
@@ -17,23 +14,13 @@ func _ready() -> void:
 	self.add_to_group(GROUP)
 
 
-func _on_load_request_recieved(stage : int):
-	if stage == load_stage:
-		ping_response.emit(target)
-	else:
-		ping_response.emit(null)
-
-func _on_load_stage_started(stage : int):
-	if stage == load_stage:
-		load_data(save_data)
-
-
 ## Writes [param data] onto [member target] from valid [member selected_property_names] [br][br]
 ## 
 ## NOTE: If [param data] has values that correspond to a property on [member target],
 ## but [member selected_property_names] does not contain the property name,
 ## the property [u]IS NOT LOADED[/u]
-func load_data(data : Dictionary) -> void:
+func load_data() -> void:
+	var data : Dictionary = DataBroker.from_file()
 	for property_name in selected_property_names:
 		if !data.has(property_name):
 			continue
@@ -41,6 +28,8 @@ func load_data(data : Dictionary) -> void:
 			continue
 		var value : Variant = JSON.to_native(data.get(property_name))
 		target.set(property_name, value)
+	
+	await get_tree().process_frame
 
 
 ## Returns the [member selected_property_names] of [member target] as a JSON safe [Dictionary]
