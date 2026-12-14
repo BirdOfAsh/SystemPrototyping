@@ -15,8 +15,6 @@ func start_load_cycle() -> void:
 	stages.sort()
 	
 	for stage : int in stages:
-		print()
-		print('loading stage: %s' % stage)
 		var handlers_to_load_this_stage : Array[SaveHandler] = get_typed_bucket(stage, buckets)
 		var group_task_id : int = WorkerThreadPool.add_group_task(
 			_do_handler_load_process.bind(handlers_to_load_this_stage),
@@ -34,7 +32,7 @@ func get_typed_bucket(stage : int, buckets : Dictionary[int, Array]) -> Array[Sa
 	var typed_array : Array[SaveHandler] = []
 	for val in array:
 		if val is not SaveHandler:
-			print('man what the fuck')
+			Utils.trace_error('man what the fuck')
 			return []
 		typed_array.append(val)
 	return typed_array
@@ -54,4 +52,3 @@ func get_load_stage_as_buckets() -> Dictionary[int, Array]:
 func _do_handler_load_process(idx : int, save_handlers : Array[SaveHandler]) -> void:
 	var handler : SaveHandler = save_handlers.get(idx)
 	handler.call_deferred_thread_group("load_data")
-	#await handler.load_data.call_deferred()

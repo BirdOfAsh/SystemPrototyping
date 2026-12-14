@@ -32,9 +32,6 @@ func load_data() -> void:
 			continue
 		var value : Variant = JSON.to_native(data.get(property_name))
 		target.set(property_name, value)
-		print('set: %s to %s on %s' % [property_name, value, target.name])
-	print('%s loaded' % target.name)
-	print()
 	await get_tree().process_frame
 
 

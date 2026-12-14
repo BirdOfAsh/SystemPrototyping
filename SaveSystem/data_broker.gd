@@ -21,7 +21,6 @@ static func save_data_to_file(data : Dictionary, file_name : String) -> void:
 	if file == null:
 		Utils.trace_error("GameSaver: could not access file: " % [file_path])
 		return 
-	print('saving %s to %s' % [data, file_path])
 	file.store_string(json_string)
 	file.close()
 
