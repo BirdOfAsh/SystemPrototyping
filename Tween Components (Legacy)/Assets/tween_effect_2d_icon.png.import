@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://mms7tsllqfcb"
-path="res://.godot/imported/tween_effect_control_icon.png-b74e92ec83ca22cc999da656e85ff5b1.ctex"
+uid="uid://mc5sx2ggbl4q"
+path="res://.godot/imported/tween_effect_2d_icon.png-10e6c307f4fee702c0209e9294611c3a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Addons/Tween Components/Assets/tween_effect_control_icon.png"
-dest_files=["res://.godot/imported/tween_effect_control_icon.png-b74e92ec83ca22cc999da656e85ff5b1.ctex"]
+source_file="res://Tween Components (Legacy)/Assets/tween_effect_2d_icon.png"
+dest_files=["res://.godot/imported/tween_effect_2d_icon.png-10e6c307f4fee702c0209e9294611c3a.ctex"]
 
 [params]
 

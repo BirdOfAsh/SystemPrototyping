@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dnduw2kvvfx63"
-path="res://.godot/imported/tween_effect_3d_icon.png-0224a3532f2b44d4023e824b3ae109af.ctex"
+path="res://.godot/imported/tween_effect_3d_icon.png-2b5a2d95074e8d20b6199718c9134676.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Addons/Tween Components/Assets/tween_effect_3d_icon.png"
-dest_files=["res://.godot/imported/tween_effect_3d_icon.png-0224a3532f2b44d4023e824b3ae109af.ctex"]
+source_file="res://Tween Components (Legacy)/Assets/tween_effect_3d_icon.png"
+dest_files=["res://.godot/imported/tween_effect_3d_icon.png-2b5a2d95074e8d20b6199718c9134676.ctex"]
 
 [params]
 

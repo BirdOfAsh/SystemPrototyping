@@ -7,9 +7,9 @@ const FIELDS: Array[String] = ["start", "use_current_as_start", "end", "use_curr
 ## Plays the tween in the editor
 @export_tool_button("Play Tween", "Play") var play_tween_button : Callable = tween_property
 ## Resets the tween immediately
-@export_tool_button("Reset Tween", "Stop") var reset_tween_button : Callable = _reset_values
+@export_tool_button("Reset Tween", "Stop") var reset_tween_button : Callable = _reset_properties
 ## Sets the value that the reset button sets when pressed
-@export_tool_button("Set Reset Values", "KeyValue") var set_reset_value_button : Callable = _set_reset_values
+@export_tool_button("Set Reset Values", "KeyValue") var set_reset_value_button : Callable = _set_reset_properties
 
 @export_storage var _types: Dictionary = {}   # name -> Variant.Type
 @export_storage var _values = {}  # name -> value
@@ -275,7 +275,7 @@ func curve_is_valid() -> bool:
 	return true
 
 
-func _set_reset_values() -> void:
+func _set_reset_properties() -> void:
 	if target == null:
 		return
 	for prop_name: String in _types:
@@ -286,7 +286,7 @@ func _set_reset_values() -> void:
 		Engine.get_singleton("EditorInterface").mark_scene_as_unsaved()
 
 
-func _reset_values() -> void:
+func _reset_properties() -> void:
 	_stop_tween()
 	if target == null:
 		return
