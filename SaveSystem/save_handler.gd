@@ -1,9 +1,31 @@
 @tool
 class_name SaveHandler extends PropertyPickerComponent
 
+const GROUP : String = "SaveHandler"
 
-func _assign_owner(_owner_node: Node) -> void:
-	pass
+
+@warning_ignore("unused_signal") signal loaded(node : Node)
+@warning_ignore("unused_signal") signal ping_response(node : Node)
+
+## Stage that this node will load in. Default is 0
+var load_stage : int
+var save_data : Dictionary
+
+
+func _ready() -> void:
+	super()
+	self.add_to_group(GROUP)
+
+
+func _on_load_request_recieved(stage : int):
+	if stage == load_stage:
+		ping_response.emit(target)
+	else:
+		ping_response.emit(null)
+
+func _on_load_stage_started(stage : int):
+	if stage == load_stage:
+		load_data(save_data)
 
 
 ## Writes [param data] onto [member target] from valid [member selected_property_names] [br][br]
@@ -32,3 +54,7 @@ func get_data() -> Dictionary[String, Variant]:
 		data.set(property.name, JSON.from_native(value))
 	
 	return data
+
+
+func _assign_owner(_owner_node: Node) -> void:
+	pass
