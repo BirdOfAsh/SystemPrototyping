@@ -53,4 +53,5 @@ func get_load_stage_as_buckets() -> Dictionary[int, Array]:
 
 func _do_handler_load_process(idx : int, save_handlers : Array[SaveHandler]) -> void:
 	var handler : SaveHandler = save_handlers.get(idx)
-	await handler.load_data()
+	handler.call_deferred_thread_group("load_data")
+	#await handler.load_data.call_deferred()

@@ -2,21 +2,33 @@ extends Control
 
 @onready var load_scheduler: LoadScheduler = %LoadScheduler
 
+var is_transitioning : bool = false
 
 
 func _ready() -> void:
+	DataBroker.current_path = get_tree().current_scene.name
 	# stop game from immediately closing
 	get_tree().auto_accept_quit = false
 	load_scheduler.start_load_cycle()
 
 
-func _notification(what: int) -> void:
-	match what:
-		Node.NOTIFICATION_WM_CLOSE_REQUEST, Node.NOTIFICATION_APPLICATION_PAUSED, Node.NOTIFICATION_EXIT_TREE:
-			# save data before closing
-			save_game()
-			# close normally
-			get_tree().quit()
+func switch_scene_to_packed(scene : PackedScene, load_from_file : bool = true) -> void:
+	if is_transitioning: return
+	is_transitioning = true
+	#get_tree().paused = true
+	
+	var error : Error = get_tree().change_scene_to_packed(scene)
+	if error != OK:
+		Utils.trace_error("Error while switching to scene: %s" % [scene])
+		return
+	
+	DataBroker.current_path = get_tree().current_scene.name
+	if load_from_file:
+		load_scheduler.start_load_cycle()
+		await load_scheduler.loading_complete
+	
+	is_transitioning = false
+	#get_tree().paused = false
 
 
 func save_game() -> void:
@@ -32,3 +44,12 @@ func save_game() -> void:
 		DataBroker.save_data_to_file(handler.get_data(), handler.file_name)
 	
 	await get_tree().process_frame
+
+
+func _notification(what: int) -> void:
+	match what:
+		Node.NOTIFICATION_WM_CLOSE_REQUEST, Node.NOTIFICATION_APPLICATION_PAUSED, Node.NOTIFICATION_EXIT_TREE:
+			# save data before closing
+			save_game()
+			# close normally
+			get_tree().quit()

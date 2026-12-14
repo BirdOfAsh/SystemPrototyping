@@ -129,12 +129,20 @@ mouse_sensitivity = 0.001
 [node name="PhysicsPickingSystem" parent="Player/Head/Camera3D/RayPhysObj3D" index="0" unique_id=565155757 node_paths=PackedStringArray("reference_frame")]
 reference_frame = NodePath("../../../..")
 
+[node name="SaveHandler" type="Node" parent="Player/Head" parent_id_path=PackedInt32Array(1495724798, 37865752) index="1" unique_id=628885984 node_paths=PackedStringArray("target")]
+script = ExtResource("1_rdo0j")
+load_stage = 2
+file_name = "Head"
+target = NodePath("..")
+selected_property_names = Array[String](["rotation"])
+metadata/_custom_type_script = "uid://q8664vls6os3"
+
 [node name="SaveHandler" type="Node" parent="Player" unique_id=514728767 node_paths=PackedStringArray("target")]
 script = ExtResource("1_rdo0j")
+load_stage = 1
 file_name = "Player"
 target = NodePath("..")
-search_filter = 2
-selected_property_names = Array[String](["physics_enabled", "acceleration", "speed"])
+selected_property_names = Array[String](["position", "rotation"])
 metadata/_custom_type_script = "uid://q8664vls6os3"
 
 [node name="TestPhysObj" parent="." unique_id=1408231793 instance=ExtResource("4_1mjdc")]
