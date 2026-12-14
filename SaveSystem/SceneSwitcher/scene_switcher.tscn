@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://dxx5t4xve72ji"]
+
+[ext_resource type="Script" uid="uid://edsbj78mtddu" path="res://SaveSystem/SceneSwitcher/scene_switcher.gd" id="1_khwvk"]
+[ext_resource type="Script" uid="uid://dfqnhi12hdnwb" path="res://SaveSystem/load_scheduler.gd" id="2_ghap4"]
+
+[node name="SceneSwitcher" type="Control" unique_id=589866480]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_khwvk")
+
+[node name="LoadScheduler" type="Node" parent="." unique_id=212355875]
+unique_name_in_owner = true
+script = ExtResource("2_ghap4")
+metadata/_custom_type_script = "uid://dfqnhi12hdnwb"

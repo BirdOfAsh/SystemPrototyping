@@ -4,9 +4,6 @@ class_name LoadScheduler extends Node
 signal loading_complete
 
 
-func _ready() -> void:
-	start_load_cycle()
-
 
 func start_load_cycle() -> void:
 	# ALWAYS wait until root is FULLY ready
