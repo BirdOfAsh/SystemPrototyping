@@ -3,25 +3,44 @@ class_name LoadScheduler extends Node
 ## Connect to this signal to run code ALWAYS ONLY once all load stages are complete
 signal loading_complete
 
+
+func _ready() -> void:
+	start_load_cycle()
+
+
 func start_load_cycle() -> void:
+	# ALWAYS wait until root is FULLY ready
+	if !get_tree().root.is_node_ready():
+		await get_tree().root.ready
+	
 	var buckets : Dictionary[int, Array] = get_load_stage_as_buckets()
 	var stages : Array[int] = buckets.keys() as Array[int]
 	stages.sort()
 	
 	for stage : int in stages:
-		var bucket : Array[SaveHandler] = buckets.get(stage, []) as Array[SaveHandler]
-		#region singlethread method
-		#for handler in bucket:
-		#	await handler.load_data()
-		#endregion
-		#region multithreaded method
-		var group_task_id : int = WorkerThreadPool.add_group_task(_do_handler_load_process.bind(bucket), bucket.size())
+		print()
+		print('loading stage: %s' % stage)
+		var handlers_to_load_this_stage : Array[SaveHandler] = get_typed_bucket(stage, buckets)
+		var group_task_id : int = WorkerThreadPool.add_group_task(
+			_do_handler_load_process.bind(handlers_to_load_this_stage),
+			handlers_to_load_this_stage.size()
+			)
 		WorkerThreadPool.wait_for_group_task_completion(group_task_id)
-		# just in case
+		# just in case any call_deffered calls went out from the handlers
 		await get_tree().process_frame
-		#endregion
-
+	
 	loading_complete.emit()
+
+
+func get_typed_bucket(stage : int, buckets : Dictionary[int, Array]) -> Array[SaveHandler]:
+	var array : Array = buckets.get(stage, [])
+	var typed_array : Array[SaveHandler] = []
+	for val in array:
+		if val is not SaveHandler:
+			print('man what the fuck')
+			return []
+		typed_array.append(val)
+	return typed_array
 
 
 func get_load_stage_as_buckets() -> Dictionary[int, Array]:
@@ -35,7 +54,6 @@ func get_load_stage_as_buckets() -> Dictionary[int, Array]:
 	return buckets
 
 
-## lambda for multithreading, bind the array for save handlers onto it!
 func _do_handler_load_process(idx : int, save_handlers : Array[SaveHandler]) -> void:
 	var handler : SaveHandler = save_handlers.get(idx)
 	await handler.load_data()

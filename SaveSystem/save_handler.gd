@@ -4,14 +4,19 @@ class_name SaveHandler extends PropertyPickerComponent
 const GROUP : String = "SaveHandler"
 
 
-## Stage that this node will load in. Default is 0
-var load_stage : int
-var save_data : Dictionary
-
+## Stage that this node will load in
+@export var load_stage : int = 0
+@export var file_name : String = ""
+@export var chunked : bool = false
 
 func _ready() -> void:
 	super()
 	self.add_to_group(GROUP)
+	
+	if Engine.is_editor_hint():
+		# sets the file_name to the target name as default, IF no other val already exists
+		if file_name == "" and target != null:
+			file_name = target.name
 
 
 ## Writes [param data] onto [member target] from valid [member selected_property_names] [br][br]
@@ -28,7 +33,7 @@ func load_data() -> void:
 			continue
 		var value : Variant = JSON.to_native(data.get(property_name))
 		target.set(property_name, value)
-	
+	print('%s loaded' % target.name)
 	await get_tree().process_frame
 
 
