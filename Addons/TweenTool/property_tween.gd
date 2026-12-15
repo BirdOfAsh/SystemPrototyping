@@ -179,6 +179,7 @@ func _get_configuration_warnings() -> PackedStringArray:
 
 
 func _validate_property(property: Dictionary) -> void:
+	super(property)
 	if not use_custom_curve:
 		match property.name:
 			"transition_curve":

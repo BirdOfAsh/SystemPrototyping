@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://dqpnj0ew2xu5c" path="res://PhysicsObject3D/physics_object_3d.gd" id="1_lr5bg"]
 [ext_resource type="Script" uid="uid://cmwf77s5ai3qf" path="res://PhysicsObject3D/PhysObj3DComponent/pickable_phys_obj_3d_comp.gd" id="2_qwwob"]
 [ext_resource type="Script" uid="uid://b4xg3mosb78nb" path="res://Composition/ComponentManager/component_manager.gd" id="3_ukq2l"]
-[ext_resource type="Script" uid="uid://bhber4wrbjc62" path="res://Addons/TweenTool/tween_sequencer.gd" id="4_5wdey"]
 [ext_resource type="Script" uid="uid://cubexwsseyy8x" path="res://Addons/TweenTool/property_tween.gd" id="4_ttcjs"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_g4v7s"]
@@ -13,8 +12,8 @@ radius = 0.3
 radius = 0.3
 height = 0.6
 
-[sub_resource type="Curve" id="Curve_h1xu6"]
-_data = [Vector2(0, 0), 0.0, 4.3080215, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+[sub_resource type="Curve" id="Curve_pr45n"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
 point_count = 2
 
 [node name="TestPhysObj" type="RigidBody3D" unique_id=1408231793 node_paths=PackedStringArray("component_manager")]
@@ -38,46 +37,15 @@ metadata/_custom_type_script = "uid://b4xg3mosb78nb"
 script = ExtResource("2_qwwob")
 metadata/_custom_type_script = "uid://cmwf77s5ai3qf"
 
-[node name="TweenSequencer" type="Node" parent="." unique_id=976847233 node_paths=PackedStringArray("tween_array")]
-script = ExtResource("4_5wdey")
-loop = true
-tween_array = [NodePath("PropertyTween"), NodePath("PropertyTween2")]
-metadata/_custom_type_script = "uid://bhber4wrbjc62"
-
-[node name="PropertyTween" type="Node" parent="TweenSequencer" unique_id=265572707 node_paths=PackedStringArray("target")]
+[node name="PropertyTween" type="Node" parent="." unique_id=2012001078 node_paths=PackedStringArray("target")]
 script = ExtResource("4_ttcjs")
-_types = {
-"scale": 9
-}
-_values = {
-"scale/end": Vector3(2, 2, 2),
-"scale/reset": Vector3(1, 1, 1),
-"scale/start": Vector3(0, 0, 0),
-"scale/use_current_as_end": false,
-"scale/use_current_as_start": true
-}
-use_custom_curve = true
-transition_curve = SubResource("Curve_h1xu6")
-target = NodePath("../../MeshInstance3D")
-search_filter = 9
-selected_property_names = Array[String](["scale"])
+target = NodePath("../MeshInstance3D")
 metadata/_custom_type_script = "uid://cubexwsseyy8x"
 
-[node name="PropertyTween2" type="Node" parent="TweenSequencer" unique_id=1780102085 node_paths=PackedStringArray("target")]
+[node name="PropertyTween2" type="Node" parent="." unique_id=549264225 node_paths=PackedStringArray("target")]
 script = ExtResource("4_ttcjs")
-_types = {
-"scale": 9
-}
-_values = {
-"scale/end": Vector3(1, 1, 1),
-"scale/reset": Vector3(0, 0, 0),
-"scale/start": Vector3(0, 0, 0),
-"scale/use_current_as_end": false,
-"scale/use_current_as_start": true
-}
-use_custom_curve = true
-transition_curve = SubResource("Curve_h1xu6")
-target = NodePath("../../MeshInstance3D")
+transition_curve = SubResource("Curve_pr45n")
+target = NodePath("../MeshInstance3D")
 search_filter = 9
-selected_property_names = Array[String](["scale"])
+selected_property_names = Array[String]([""])
 metadata/_custom_type_script = "uid://cubexwsseyy8x"
