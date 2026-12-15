@@ -44,8 +44,24 @@ metadata/_custom_type_script = "uid://cubexwsseyy8x"
 
 [node name="PropertyTween2" type="Node" parent="." unique_id=549264225 node_paths=PackedStringArray("target")]
 script = ExtResource("4_ttcjs")
+_types = {
+"position": 9,
+"scale": 9
+}
+_values = {
+"position/end": Vector3(0, 0, 0),
+"position/reset": Vector3(0, 0, 0),
+"position/start": Vector3(0, 0, 0),
+"position/use_current_as_end": false,
+"position/use_current_as_start": false,
+"scale/end": Vector3(0, 0, 0),
+"scale/reset": Vector3(1, 1, 1),
+"scale/start": Vector3(0, 0, 0),
+"scale/use_current_as_end": false,
+"scale/use_current_as_start": false
+}
 transition_curve = SubResource("Curve_pr45n")
 target = NodePath("../MeshInstance3D")
 search_filter = 9
-selected_property_names = Array[String]([""])
+selected_property_names = Array[String](["position", "scale"])
 metadata/_custom_type_script = "uid://cubexwsseyy8x"

@@ -76,7 +76,10 @@ func property_updated(property_array: Array[Property]) -> void:
 			var key: String = prop.name + "/" + field
 			if _values.has(key) and _types.get(prop.name) == prop.type:
 				values[key] = _values[key]
-			elif field != "reset":
+			elif field == "reset":
+				if target:
+					values[key] = target.get_indexed(NodePath(prop.name))
+			else:
 				values[key] = _default_for(TYPE_BOOL if field.begins_with("use_current_as") else prop.type)
 	_types = types
 	_values = values
