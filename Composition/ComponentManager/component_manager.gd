@@ -88,7 +88,7 @@ func has_component(script : Script) -> bool:
 ## Returns the [BaseComponent] object given a global class [param script]. [br]
 ## Returns null if there is no [BaseComponent] for the [param script].
 func get_component(script : Script) -> BaseComponent:
-	return component_dict[script]
+	return component_dict.get(script)
 
 
 ## Returns all components in the [member component_dict] of a certain type as an
