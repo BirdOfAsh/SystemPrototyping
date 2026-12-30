@@ -67,6 +67,7 @@ metadata/_custom_type_script = "uid://cmwf77s5ai3qf"
 
 [node name="Apple" parent="." unique_id=1893595804 instance=ExtResource("4_mwndb")]
 transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)
+visible = false
 
 [node name="Cube" parent="Apple" index="0" unique_id=635322103]
 mesh = SubResource("ArrayMesh_mwndb")
@@ -76,5 +77,10 @@ mesh = SubResource("ArrayMesh_qk4qq")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=521232274]
 shape = SubResource("SphereShape3D_thpbs")
+
+[node name="AppleHalfPoint1" type="Marker3D" parent="." unique_id=1793558606]
+
+[node name="AppleHalfPoint2" type="Marker3D" parent="." unique_id=172536534]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
 
 [editable path="Apple"]
