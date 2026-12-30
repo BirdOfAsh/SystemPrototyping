@@ -17,6 +17,7 @@ metadata/_custom_type_script = "uid://fq2oe4p4utsd"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="PhysDetectionArea3D" unique_id=944628937]
 shape = SubResource("SphereShape3D_nb0sh")
+debug_color = Color(0.9, 0, 0.7500001, 1)
 
 [node name="PullPosition" type="Marker3D" parent="." unique_id=1817268599]
 unique_name_in_owner = true

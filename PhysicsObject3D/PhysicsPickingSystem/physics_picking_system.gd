@@ -5,10 +5,13 @@ class_name PhysicsPickingSystem extends Node3D
 @onready var phys_detection_area_3d: PhysDetectionArea3D = %PhysDetectionArea3D
 @onready var pull_position: Marker3D = %PullPosition
 
+signal last_collision_changed(last_collision : PhysicsObject3D)
+
 var last_collision : PhysicsObject3D = null:
 	set(new_last_collision):
 		if last_collision == new_last_collision: return
 		last_collision = new_last_collision
+		last_collision_changed.emit(last_collision)
 
 var can_update_collision : bool = true
 
